@@ -1,0 +1,954 @@
+<title>Capa de Interacción Calibre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Chivo+Mono:wght@300..600&display=swap">
+<style>
+:root{
+  --ground:#E7EAEE; --surface:#F7F9FB; --surface-2:#FFFFFF;
+  --ink:#0B1016; --ink-2:#4C5866; --ink-3:#7C8894;
+  --line:#CCD3DB; --line-soft:#DEE3E9;
+  --accent:#10529E; --accent-soft:#D9E5F4; --on-accent:#FFFFFF;
+  --f-empuje:#C6362E; --f-traccion:#2A66C4; --f-pierna:#B8830B;
+  --f-cadera:#1F8A55; --f-core:#6B4CC4; --f-acond:#667685;
+  --pad:clamp(20px,5vw,64px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A0D11; --surface:#141A21; --surface-2:#1A222B;
+    --ink:#E6ECF2; --ink-2:#97A5B3; --ink-3:#6B7885;
+    --line:#232D38; --line-soft:#1B242D;
+    --accent:#5C9EEC; --accent-soft:#142942; --on-accent:#071019;
+    --f-empuje:#E9695F; --f-traccion:#5C9EEC; --f-pierna:#E0AE33;
+    --f-cadera:#46BE83; --f-core:#9E85EE; --f-acond:#8E9DAC;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A0D11; --surface:#141A21; --surface-2:#1A222B;
+  --ink:#E6ECF2; --ink-2:#97A5B3; --ink-3:#6B7885;
+  --line:#232D38; --line-soft:#1B242D;
+  --accent:#5C9EEC; --accent-soft:#142942; --on-accent:#071019;
+  --f-empuje:#E9695F; --f-traccion:#5C9EEC; --f-pierna:#E0AE33;
+  --f-cadera:#46BE83; --f-core:#9E85EE; --f-acond:#8E9DAC;
+  color-scheme:dark;
+}
+
+*{ box-sizing:border-box; }
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.mono, code{ font-family:"Chivo Mono",ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums; }
+.wrap{ max-width:1180px; margin-inline:auto; padding-inline:var(--pad); }
+
+h1,h2,h3,h4{ margin:0; text-wrap:balance; }
+h1{ font-variation-settings:"wdth" 118,"wght" 800; font-size:clamp(2.2rem,5.2vw,3.9rem); line-height:.96; letter-spacing:-.025em; }
+h2{ font-variation-settings:"wdth" 114,"wght" 700; font-size:clamp(1.5rem,2.9vw,2.15rem); line-height:1.06; letter-spacing:-.018em; }
+h3{ font-variation-settings:"wdth" 110,"wght" 700; font-size:1.12rem; line-height:1.2; }
+p{ margin:0; }
+.lede{ color:var(--ink-2); font-size:clamp(1rem,1.25vw,1.12rem); max-width:66ch; }
+.eyebrow{
+  font-family:"Chivo Mono",monospace; font-size:.66rem; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ink-3);
+  display:flex; align-items:center; gap:.7em;
+}
+.eyebrow::before{ content:""; width:20px; height:1px; background:currentColor; flex:none; }
+a{ color:var(--accent); }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+header.top{
+  border-bottom:1px solid var(--line);
+  padding-block:clamp(44px,7vw,88px) clamp(32px,4vw,56px);
+}
+.top .in{ display:flex; flex-direction:column; gap:20px; }
+.brandline{ display:flex; align-items:center; gap:10px; }
+.brandline svg{ width:20px; height:20px; }
+.brandline span{ font-variation-settings:"wdth" 120,"wght" 800; font-size:.9rem; text-transform:uppercase; letter-spacing:.02em; }
+
+.layout{ display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+@media (min-width:1080px){
+  .layout{ grid-template-columns:minmax(0,1fr) 200px; gap:56px; align-items:start; }
+  .toc{ position:sticky; top:28px; display:flex; flex-direction:column; gap:6px; padding-top:56px; }
+}
+.toc{ display:none; }
+@media (min-width:1080px){ .toc{ display:flex; } }
+.toc b{ font-family:"Chivo Mono",monospace; font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px; font-weight:400; }
+.toc a{ font-size:.82rem; color:var(--ink-2); text-decoration:none; padding:3px 0; border-bottom:1px solid transparent; }
+.toc a:hover{ color:var(--ink); border-color:var(--line); }
+
+section{ padding-block:clamp(44px,6vw,76px); border-top:1px solid var(--line); }
+section:first-of-type{ border-top:0; }
+.sec-head{ display:flex; flex-direction:column; gap:14px; margin-bottom:32px; max-width:70ch; }
+
+/* ── regla ─────────────────────────────────────────────────────────────── */
+.rule-box{
+  border:1px solid var(--accent); background:var(--accent-soft);
+  padding:22px 24px; display:flex; flex-direction:column; gap:12px;
+}
+.rule-box p{ color:var(--ink); }
+.rule-box .test{ font-family:"Chivo Mono",monospace; font-size:.82rem; color:var(--accent); }
+
+/* ── recorrido ─────────────────────────────────────────────────────────── */
+.journey{ display:grid; gap:1px; background:var(--line); border:1px solid var(--line); grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+.leg{ background:var(--surface); padding:18px 18px 20px; display:flex; flex-direction:column; gap:8px; }
+.leg .n{ font-family:"Chivo Mono",monospace; font-size:.66rem; color:var(--accent); letter-spacing:.14em; }
+.leg h4{ font-variation-settings:"wdth" 108,"wght" 700; font-size:.98rem; }
+.leg p{ font-size:.85rem; color:var(--ink-2); line-height:1.5; }
+.leg .q{ margin-top:auto; padding-top:10px; font-family:"Chivo Mono",monospace; font-size:.66rem; color:var(--ink-3); border-top:1px solid var(--line-soft); }
+
+/* ── ficha de sección ──────────────────────────────────────────────────── */
+.spec{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:26px; }
+.spec > .hd{
+  background:var(--surface-2); padding:16px 20px;
+  display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.spec > .hd .tag{ font-family:"Chivo Mono",monospace; font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); }
+.quad{ display:grid; gap:1px; background:var(--line); grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:720px){ .quad{ grid-template-columns:1fr; } }
+.quad > div{ background:var(--surface); padding:16px 20px 18px; display:flex; flex-direction:column; gap:7px; }
+.quad dt{
+  font-family:"Chivo Mono",monospace; font-size:.6rem; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+.quad dd{ margin:0; font-size:.9rem; line-height:1.55; color:var(--ink-2); }
+.quad dd b{ color:var(--ink); font-variation-settings:"wght" 600; }
+.spec .foot{ background:var(--surface-2); padding:14px 20px; display:flex; flex-direction:column; gap:8px; }
+.spec .foot p{ font-size:.84rem; color:var(--ink-2); }
+.spec .foot .k{ font-family:"Chivo Mono",monospace; font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); }
+.spec .foot .why{ border-left:2px solid var(--accent); padding-left:12px; }
+
+/* ── tablas ────────────────────────────────────────────────────────────── */
+.tbl-wrap{ overflow-x:auto; border:1px solid var(--line); }
+table{ border-collapse:collapse; width:100%; min-width:520px; background:var(--surface); }
+th, td{ text-align:left; padding:11px 16px; border-bottom:1px solid var(--line-soft); font-size:.86rem; vertical-align:top; }
+th{
+  font-family:"Chivo Mono",monospace; font-size:.6rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-3); background:var(--surface-2); font-weight:400;
+}
+td:first-child{ font-variation-settings:"wght" 600; color:var(--ink); white-space:nowrap; }
+td{ color:var(--ink-2); }
+tr:last-child td{ border-bottom:0; }
+code{
+  font-size:.82em; background:var(--surface-2); border:1px solid var(--line-soft);
+  padding:.1em .38em; border-radius:2px; color:var(--ink);
+}
+
+/* ── listas ────────────────────────────────────────────────────────────── */
+ul.clean{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+ul.clean li{ display:grid; grid-template-columns:16px minmax(0,1fr); gap:10px; font-size:.9rem; color:var(--ink-2); line-height:1.55; }
+ul.clean li::before{ content:"—"; font-family:"Chivo Mono",monospace; font-size:.72rem; color:var(--accent); padding-top:.15em; }
+ul.clean li b{ color:var(--ink); font-variation-settings:"wght" 600; }
+
+.cols2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px 40px; }
+
+.fams{ display:flex; flex-wrap:wrap; gap:8px; }
+.fam{
+  font-family:"Chivo Mono",monospace; font-size:.68rem; padding:.34em .6em;
+  border:1px solid var(--line); border-radius:2px; display:inline-flex; align-items:center; gap:.5em; color:var(--ink-2);
+}
+.fam i{ width:8px; height:8px; border-radius:50%; }
+
+footer{ border-top:1px solid var(--line); padding-block:32px 48px; }
+footer p{ font-size:.78rem; color:var(--ink-3); line-height:1.6; }
+</style>
+
+<header class="top">
+  <div class="wrap in">
+    <div class="brandline">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+        <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
+      </svg>
+      <span>Calibre</span>
+    </div>
+    <p class="eyebrow">Diseño de interacción · UX/UI</p>
+    <h1>Cada gesto tiene<br>que enseñar algo.</h1>
+    <p class="lede">Especificación de la experiencia completa de Calibre: qué ve, qué hace, qué siente y qué descubre una persona en cada sección, en escritorio y en móvil. Documento de referencia del sitio publicado.</p>
+  </div>
+</header>
+
+<div class="wrap layout">
+<div>
+
+<section id="principio">
+  <div class="sec-head">
+    <p class="eyebrow">Principio rector</p>
+    <h2>Ninguna interacción decorativa</h2>
+    <p class="lede">Calibre vende criterio, no catálogo. Por eso toda animación, transición o control tiene que dejar al usuario sabiendo algo del modelo del producto que antes no sabía. Lo que no pasa esta prueba se borra.</p>
+  </div>
+  <div class="rule-box">
+    <p><b>La prueba de las tres preguntas.</b> Antes de aprobar cualquier interacción: ¿qué concepto del producto explica? ¿qué decisión ayuda a tomar? ¿qué pasaría si la quito?</p>
+    <p class="test mono">Si la respuesta a la tercera es «nada», la interacción sobra.</p>
+  </div>
+  <div style="margin-top:26px" class="cols2">
+    <div>
+      <h3 style="margin-bottom:12px">Los cuatro conceptos que hay que enseñar</h3>
+      <ul class="clean">
+        <li><b>Patrón mecánico.</b> Un ejercicio no es su nombre, es cómo mueve el cuerpo.</li>
+        <li><b>Familia de programación.</b> Seis grupos que hay que equilibrar, no diez patrones que memorizar.</li>
+        <li><b>Prescripción.</b> Series, reps, descanso y tempo salen del patrón, no del capricho.</li>
+        <li><b>Sustitución.</b> El equipo disponible cambia el ejercicio, no el objetivo.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">El sistema de color es información</h3>
+      <p class="lede" style="font-size:.9rem;margin-bottom:14px">Cada familia tiene un color fijo que viaja del glifo de la tarjeta a la barra del panel, a la ficha generada por el formulario. Se aprende una vez y sirve en todo el sitio.</p>
+      <div class="fams">
+        <span class="fam"><i style="background:var(--f-empuje)"></i>Empuje</span>
+        <span class="fam"><i style="background:var(--f-traccion)"></i>Tracción</span>
+        <span class="fam"><i style="background:var(--f-pierna)"></i>Rodilla</span>
+        <span class="fam"><i style="background:var(--f-cadera)"></i>Cadera</span>
+        <span class="fam"><i style="background:var(--f-core)"></i>Core</span>
+        <span class="fam"><i style="background:var(--f-acond)"></i>Accesorio</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recorrido">
+  <div class="sec-head">
+    <p class="eyebrow">Recorrido</p>
+    <h2>De curiosidad a reserva en cinco tramos</h2>
+    <p class="lede">La conversión no ocurre en la tabla de precios: ocurre cuando el veredicto de la sesión le dice a la persona algo incómodo y cierto sobre cómo entrena. Todo lo anterior existe para llegar a ese momento con confianza ganada.</p>
+  </div>
+  <div class="journey">
+    <article class="leg">
+      <span class="n mono">01</span>
+      <h4>Llegada</h4>
+      <p>Portada y método. Entiende que esto cataloga movimiento, no vende suplementos.</p>
+      <p class="q mono">¿Esto es serio?</p>
+    </article>
+    <article class="leg">
+      <span class="n mono">02</span>
+      <h4>Exploración</h4>
+      <p>Mapa corporal y atlas. Encuentra sus ejercicios y descubre cuántos no conocía.</p>
+      <p class="q mono">¿Está lo que busco?</p>
+    </article>
+    <article class="leg">
+      <span class="n mono">03</span>
+      <h4>Compromiso</h4>
+      <p>Añade a la sesión. Invierte esfuerzo y crea algo suyo que se guarda.</p>
+      <p class="q mono">¿Me sirve a mí?</p>
+    </article>
+    <article class="leg">
+      <span class="n mono">04</span>
+      <h4>Revelación</h4>
+      <p>El veredicto le muestra el desequilibrio. Aquí aparece la necesidad real.</p>
+      <p class="q mono">¿Lo estoy haciendo mal?</p>
+    </article>
+    <article class="leg">
+      <span class="n mono">05</span>
+      <h4>Decisión</h4>
+      <p>Programas y valoración. El formulario devuelve una sesión antes de pedir nada.</p>
+      <p class="q mono">¿Y ahora qué hago?</p>
+    </article>
+  </div>
+</section>
+
+<section id="navegacion">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 00</p>
+    <h2>Navegación</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Barra superior fija</h3><span class="tag mono">Escritorio · persistente</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Marca, cinco secciones, conmutador de tema y un botón azul <b>Mi sesión</b> con un contador. El enlace de la sección en la que está se subraya solo.</dd></div>
+      <div><dt>Hace</dt><dd>Salta entre secciones. Vuelve a su sesión desde cualquier punto sin perder el lugar. Cambia a claro u oscuro.</dd></div>
+      <div><dt>Siente</dt><dd>Orientación. El subrayado que se mueve solo confirma dónde está sin tener que mirar el scroll.</dd></div>
+      <div><dt>Descubre</dt><dd>Que la sesión es un objeto persistente del sitio, no un paso final: el contador sube mientras explora.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>Los enlaces desaparecen y entra una barra inferior de cuatro destinos —Mapa, Atlas, Sesión, Reservar— con el mismo indicador de sección activa y una insignia numérica sobre Sesión. Arriba solo quedan marca, tema y el botón de sesión.</p>
+      <p class="why">El contador no es un adorno de carrito: es la prueba visible de que explorar el atlas construye algo. Sin él, añadir movimientos no tendría consecuencia perceptible.</p>
+    </div>
+  </div>
+</section>
+
+<section id="portada">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 01</p>
+    <h2>Portada</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Tesis y trayectoria de barra</h3><span class="tag mono">Momento característico</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>«No existe el ejercicio genérico» en tres líneas, un contador que sube hasta <b>1.324 movimientos</b> y, al pie, una curva animada con rejilla: la trayectoria real de una repetición.</dd></div>
+      <div><dt>Hace</dt><dd>Arrastra el cursor sobre la curva. Cada posición ilumina su fase en las tres repeticiones a la vez y abre una lectura: <b>Pausa · 1 tiempo · sostienes sin rebote</b>. También puede fijar una fase desde las tres pastillas.</dd></div>
+      <div><dt>Siente</dt><dd>Que llegó a un instrumento, no a un folleto. La curva se mueve sola pero responde: la página está viva y le pertenece.</dd></div>
+      <div><dt>Descubre</dt><dd>Qué significa <code>3-1-1</code>. Ese dato aparece después en las 1.324 fichas del atlas; aquí se aprende sin leer una definición.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>La curva se mantiene como banda inferior y las tres pastillas de fase bajan a un bloque táctil bajo los botones. Se toca en vez de arrastrar, y la lectura se reemplaza por el estado activo de la pastilla.</p>
+      <p class="why">Un fondo animado cualquiera habría hecho el mismo trabajo estético. Este enseña la notación de tempo que el usuario va a leer cien veces más adelante, y por eso se queda.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 02</p>
+    <h2>Método</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Tres tiempos, un principio por fase</h3><span class="tag mono">Narrativa · estado vivo</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Tres columnas tituladas <b>3 · Excéntrica</b>, <b>1 · Pausa</b>, <b>1 · Concéntrica</b>. Bajo la segunda, un recuadro punteado con seis puntos de color y una frase.</dd></div>
+      <div><dt>Hace</dt><dd>Lee. Y si ya añadió movimientos, el recuadro se actualizó solo: los puntos de las familias cubiertas están encendidos y el texto le dice cuáles le faltan.</dd></div>
+      <div><dt>Siente</dt><dd>Que el manifiesto no es palabrería: la propia página está midiendo lo que él acaba de hacer mientras se lo explica.</dd></div>
+      <div><dt>Descubre</dt><dd>Que existen seis familias y que cubrirlas todas es el criterio de una sesión completa. Aprende el modelo antes de que se lo pidan.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>Las tres columnas se apilan con una línea divisoria. El recuadro vivo conserva su posición bajo el segundo principio, con los puntos en una fila.</p>
+      <p class="why">La numeración no es <code>01/02/03</code> genérico: son los tres tiempos de una repetición. La estructura del texto codifica el mismo concepto que el texto explica.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cuerpo">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 03</p>
+    <h2>El cuerpo</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Esquema corporal filtrante</h3><span class="tag mono">Entrada alternativa al catálogo</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Una figura geométrica —un esquema, no una ilustración— con veinte regiones. Cada una lleva un relleno más o menos saturado según cuántos movimientos existen para ella. Al lado, la cobertura por zona en barras.</dd></div>
+      <div><dt>Hace</dt><dd>Pasa el cursor y las dos mitades simétricas se encienden a la vez con una lectura flotante: <b>Pectoral · 163</b> y los tres movimientos más reconocibles. Hace clic y el atlas de abajo se filtra y sube a la vista. Alterna frente y espalda.</dd></div>
+      <div><dt>Siente</dt><dd>Reconocimiento inmediato. No tiene que traducir «quiero pecho» a un término de catálogo: señala.</dd></div>
+      <div><dt>Descubre</dt><dd>Que el catálogo no está repartido de forma uniforme, y por qué. Los grupos grandes admiten más ángulos y agarres; el esquema lo enseña en vez de esconderlo.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>La lectura flotante se desactiva —no hay hover fiable— y el toque filtra directamente. La figura se centra con su ancho máximo y la cobertura por zona pasa debajo, con las mismas barras táctiles.</p>
+      <p class="why">La intensidad del relleno podría ser un degradado bonito. Es un dato: mide inventario disponible. Y el resaltado simétrico existe porque un cuerpo que se ilumina a medias se lee como error, no como diseño.</p>
+    </div>
+  </div>
+</section>
+
+<section id="atlas">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 04</p>
+    <h2>Atlas</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Rail de control y rejilla</h3><span class="tag mono">Núcleo del producto</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>A la izquierda: cuatro presets de equipo, buscador y filtros por zona, familia, equipo y nivel. A la derecha: tarjetas con un glifo de vector de fuerza, el nombre en español, y una línea de datos <b>familia / objetivo / equipo</b>.</dd></div>
+      <div><dt>Hace</dt><dd>Elige <b>Casa</b> y ve 407 movimientos. Busca con o sin acentos. Cruza filtros. Quita cualquiera desde las fichas azules sobre los resultados. Pulsa <code>/</code> para saltar al buscador.</dd></div>
+      <div><dt>Siente</dt><dd>Control, no abrumamiento. Mil trescientas entradas dejan de dar miedo cuando dos clics las reducen a lo que de verdad puede hacer hoy.</dd></div>
+      <div><dt>Descubre</dt><dd>Que su equipo limita menos de lo que creía. Y que los glifos no son iconos decorativos: la flecha señala la dirección de la fuerza, así que dos ejercicios con el mismo dibujo son el mismo patrón.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>El rail se convierte en una hoja inferior que sube al pulsar <b>Filtros · 3</b>, con cabecera, cierre y un botón fijo <b>Ver resultados</b>. El contador en el botón evita que alguien olvide qué tiene activo. La rejilla pasa a una columna.</p>
+      <p class="why">Las fichas de filtro activo resuelven el problema real de los rails largos: ver y deshacer sin volver a buscar el chip que se marcó hace dos minutos.</p>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Estado vacío con salidas</h3><span class="tag mono">Recuperación de error</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>«Sin resultados», una explicación de por qué, y botones concretos: <b>Quitar el nivel · 24 resultados</b>, <b>Quitar la zona · 2 resultados</b>.</dd></div>
+      <div><dt>Hace</dt><dd>Pulsa la salida que más le conviene y vuelve a tener catálogo sin deshacer nada a ciegas.</dd></div>
+      <div><dt>Siente</dt><dd>Alivio en vez de frustración. El callejón sin salida dura un clic.</dd></div>
+      <div><dt>Descubre</dt><dd>Qué filtro suyo era el restrictivo. La cifra junto a cada salida enseña el peso real de cada criterio.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Cómo se calcula</p>
+      <p>Al quedar en cero, se recuenta el catálogo omitiendo cada dimensión activa por separado y se ofrecen las tres que más resultados devuelven, ordenadas de mayor a menor.</p>
+      <p class="why">Un estado vacío que solo dice «no hay resultados» traslada el trabajo al usuario. Este lo hace por él y de paso le explica el modelo de filtros.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ficha">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 05</p>
+    <h2>Ficha del movimiento</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Hoja lateral</h3><span class="tag mono">Densidad máxima · foco atrapado</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Nombre en español, nombre original y patrón. Cuatro celdas: <b>series, reps, descanso, tempo</b>. Un párrafo de justificación. Etiquetas de musculatura. Los pasos numerados. Y, al final, <b>Si no tienes barra</b> con tres sustituciones.</dd></div>
+      <div><dt>Hace</dt><dd>Lee los pasos. Salta a una alternativa sin cerrar la hoja. Añade a la sesión desde el botón fijo inferior, que cambia a <b>Quitar de mi sesión</b> si ya estaba.</dd></div>
+      <div><dt>Siente</dt><dd>Que le explican, no que le mandan. La cifra <code>4×5–8</code> viene con su razón al lado.</dd></div>
+      <div><dt>Descubre</dt><dd>Por qué un compuesto lleva descansos largos y un aislamiento repeticiones altas. Y que puede cambiar de equipo sin cambiar de objetivo: eso es exactamente lo que vende el plan Método.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>La hoja entra desde abajo a 92 % de alto en vez de desde la derecha. El botón de añadir queda fijo sobre el área segura del dispositivo. Cerrar con Escape, con el velo o con la ✕.</p>
+      <p class="why">El bloque de alternativas es la demostración gratuita del argumento de venta: «sustituciones automáticas según el equipo del día» deja de ser una viñeta de la tabla de precios y pasa a ser algo que ya usó.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sesion">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 06</p>
+    <h2>La sesión</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Constructor con lectura de equilibrio</h3><span class="tag mono">Momento de conversión</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Sus movimientos numerados con glifo, familia y prescripción. A la derecha, seis barras de color —una por familia—, el total de series, la duración estimada y un veredicto en una frase.</dd></div>
+      <div><dt>Hace</dt><dd>Reordena. Sube o baja series con un stepper y ve las barras moverse en el mismo gesto. Pulsa <b>Completar lo que falta</b> y el sistema añade un movimiento de la familia más floja, diciéndole cuál cubre. Copia o imprime.</dd></div>
+      <div><dt>Siente</dt><dd>Primero orgullo: construyó algo. Luego una incomodidad útil cuando lee <b>«Solo empujas. Añade al menos un remo o un jalón: la espalda paga la factura de los hombros.»</b></dd></div>
+      <div><dt>Descubre</dt><dd>Su propio sesgo. Nadie se lo dijo: lo vio en sus barras. Ese es el argumento de venta más honesto del sitio y no lo escribió el copy, lo escribió su sesión.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>El panel de equilibrio pasa arriba de la lista para que el veredicto se lea sin desplazarse. Cada fila conserva stepper y borrado; el glifo y la prescripción larga se ocultan por espacio.</p>
+      <p class="why">El stepper no está para ajustar un número: está para que la relación entre volumen y equilibrio sea visible en tiempo real. Se toca «+» y una barra crece. Ese es todo el concepto de programación en un gesto.</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-top:8px">
+    <table>
+      <thead><tr><th>Condición</th><th>Veredicto</th></tr></thead>
+      <tbody>
+        <tr><td>0 movimientos</td><td>Sin movimientos todavía. Añade al menos cuatro para obtener un veredicto.</td></tr>
+        <tr><td>1 a 3</td><td>Vas por N. Con menos de cuatro movimientos no hay sesión que analizar.</td></tr>
+        <tr><td>Sin tren inferior</td><td>No hay nada de tren inferior. Una sesión sin rodilla ni cadera es media sesión.</td></tr>
+        <tr><td>Empuje sin tracción</td><td>Solo empujas. Añade al menos un remo o un jalón.</td></tr>
+        <tr><td>Desbalance &gt; 1,7×</td><td>Empujas N series y traccionas M. Sube la tracción hasta acercarla al empuje.</td></tr>
+        <tr><td>Core en cero</td><td>Buen reparto de torso y pierna, pero el core está en cero.</td></tr>
+        <tr><td>Exceso de accesorio</td><td>Demasiado accesorio para tan poco movimiento básico.</td></tr>
+        <tr><td>Equilibrada</td><td>Sesión equilibrada: N movimientos repartidos entre 6 familias. Lista para entrenar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="programas">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 07</p>
+    <h2>Programas</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Tres planes, uno gratis de verdad</h3><span class="tag mono">Presentación de producto</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Atlas (gratis), Método (destacado en negativo, con insignia) y Sala. Precios en pesos colombianos. Cuatro viñetas cada uno, sin tabla comparativa.</dd></div>
+      <div><dt>Hace</dt><dd>Compara de un vistazo. El plan gratuito lo devuelve al atlas; los otros dos, al formulario.</dd></div>
+      <div><dt>Siente</dt><dd>Que no le están escondiendo nada. Ya usó gratis todo lo que la primera columna promete: la lista describe algo que reconoce.</dd></div>
+      <div><dt>Descubre</dt><dd>Dónde está el límite real del producto gratuito. Catalogar es fácil; programar cuatro semanas con progresión no lo es. La frontera queda explícita.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>Una columna, el plan destacado en el medio conserva su fondo invertido. El botón de cada plan queda al final de su tarjeta, nunca flotando.</p>
+      <p class="why">El plan destacado se invierte en color en vez de crecer de tamaño: la jerarquía se marca sin romper la rejilla ni obligar a comparar tarjetas de alturas distintas.</p>
+    </div>
+  </div>
+</section>
+
+<section id="voces">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 08</p>
+    <h2>Prueba social</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Testimonios con dato de partida</h3><span class="tag mono">Credibilidad</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Tres citas cortas. Bajo cada una, dos celdas de datos: semanas de proceso y el desequilibrio con el que esa persona llegó —<b>Tracción · familia ausente</b>—, más nombre, edad y ciudad.</dd></div>
+      <div><dt>Hace</dt><dd>Lee. Reconoce su propio caso en uno de los tres perfiles: el que entrena en casa, el que empuja de más, el que vuelve de una lesión.</dd></div>
+      <div><dt>Siente</dt><dd>Identificación concreta en vez de admiración vacía. Ninguna cita habla de transformaciones ni de porcentajes.</dd></div>
+      <div><dt>Descubre</dt><dd>Que el desequilibrio que acaba de ver en sus propias barras es el patrón más común, no un fallo suyo. La objeción se desactiva sin argumentarla.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Honestidad</p>
+      <p>Bajo el bloque, una línea declara que es una maqueta de diseño y que personas y cifras son ilustrativas. Ninguna reseña se presenta como verificada.</p>
+      <p class="why">El dato de partida usa el mismo vocabulario de familias que la sesión del usuario. La prueba social habla su idioma porque habla el idioma del producto.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reservar">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 09</p>
+    <h2>Formulario de valoración</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Cuatro preguntas que devuelven una sesión</h3><span class="tag mono">Conversión</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>A la izquierda, cuatro pasos numerados de qué va a pasar. A la derecha, el formulario: nombre, correo o WhatsApp, equipo disponible en chips, días por semana en segmentos y objetivo en un desplegable.</dd></div>
+      <div><dt>Hace</dt><dd>Responde en menos de un minuto. Los chips de equipo son los mismos del atlas, así que ya sabe usarlos. Envía.</dd></div>
+      <div><dt>Siente</dt><dd>Que da poco y recibe mucho. No hay contraseña, no hay cuenta, no hay «te contactaremos pronto» como única recompensa.</dd></div>
+      <div><dt>Descubre</dt><dd>Su sesión de arranque, generada en el acto desde el mismo atlas: seis movimientos coloreados por familia con su prescripción. Y un botón para cargarla en el constructor y seguir tocándola.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Validación y errores</p>
+      <p>Sin validación hasta el primer envío; después, en cada pulsación. El campo erróneo se marca con <code>aria-invalid</code>, borde rojo y un mensaje que dice qué falta y por qué se pide: <b>«Necesitamos un correo válido o un número de diez dígitos.»</b> El foco salta al primer error. El contacto acepta correo o teléfono en el mismo campo, sin obligar a elegir formato.</p>
+      <p class="k" style="margin-top:6px">Móvil</p>
+      <p>Una columna: primero los cuatro pasos, después el formulario. Los segmentos de días pasan a dos por fila. El botón de envío ocupa el ancho completo.</p>
+      <p class="why">El pago del formulario se entrega antes de la llamada. Quien recibe seis movimientos concretos y equilibrados ya comprobó que el criterio existe; la valoración deja de ser un salto de fe.</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-top:8px">
+    <table>
+      <thead><tr><th>Respuesta</th><th>Efecto en la sesión generada</th></tr></thead>
+      <tbody>
+        <tr><td>Equipo</td><td>Filtra el pool de candidatos; si una familia queda sin opciones, se relaja el filtro antes que dejarla vacía.</td></tr>
+        <tr><td>Días</td><td>2 días → 5 movimientos · 3 o 4 → 6 · 5+ → 7.</td></tr>
+        <tr><td>Fuerza</td><td>Prioriza patrones compuestos en el orden empuje, tracción, rodilla, cadera.</td></tr>
+        <tr><td>Recomposición</td><td>Adelanta tren inferior y accesorio; limita el nivel a intermedio.</td></tr>
+        <tr><td>Volver a entrenar</td><td>Empieza por rodilla y cadera y limita todo a nivel de iniciación.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pie">
+  <div class="sec-head">
+    <p class="eyebrow">Sección 10</p>
+    <h2>Pie de página</h2>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Cierre y procedencia</h3><span class="tag mono">Confianza</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Cuatro columnas: marca y ciudad, enlaces del atlas, enlaces de programas y una columna <b>Datos</b> que nombra la fuente del catálogo y su licencia.</dd></div>
+      <div><dt>Hace</dt><dd>Vuelve a cualquier sección. Sigue el enlace al repositorio si quiere comprobar de dónde salen los 1.324 registros.</dd></div>
+      <div><dt>Siente</dt><dd>Que el sitio no se atribuye lo que no es suyo.</dd></div>
+      <div><dt>Descubre</dt><dd>Qué es material de terceros con licencia MIT y qué es trabajo propio: nombres en español, clasificación por patrón, prescripciones y todo el sistema visual.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>Las columnas se apilan; la de procedencia queda al final, sin recortar el texto de licencia.</p>
+      <p class="why">Declarar la fuente en el pie de un sitio de fitness es raro, y por eso funciona: sostiene la promesa de rigor que hace el resto de la página.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="barra">
+  <div class="sec-head">
+    <p class="eyebrow">Pieza central</p>
+    <h2>La barra</h2>
+    <p class="lede">Una escena tridimensional donde la sesión que el usuario acaba de construir aparece cargada en una barra olímpica. Es la única pieza del sitio que existe para ser recordada, y no se permite que sea solo eso: cada propiedad física de la barra codifica un dato real de su entrenamiento.</p>
+  </div>
+
+  <div class="rule-box" style="margin-bottom:26px">
+    <p><b>Concepto visual.</b> Un objeto de precisión sobre un plinto, no una sala de gimnasio. Barra de acero, discos calibrados con los seis colores del sistema, rejilla de referencia bajo el suelo, sombras de contacto y ninguna textura. La misma disciplina de instrumento que gobierna el resto del sitio, ahora en volumen.</p>
+    <p class="test mono">Metáfora física de un concepto real: una barra mal cargada se inclina.</p>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:26px">
+    <table>
+      <thead><tr><th>Propiedad física</th><th>Qué codifica</th><th>Por qué es honesto</th></tr></thead>
+      <tbody>
+        <tr><td>Un disco</td><td>Un movimiento de la sesión.</td><td>Uno a uno: doce movimientos, doce discos.</td></tr>
+        <tr><td>Color del disco</td><td>Su familia de patrón.</td><td>Los mismos seis colores del atlas y del panel.</td></tr>
+        <tr><td>Diámetro</td><td>Sus series, de 1 a 6.</td><td>Igual que un disco real: más peso, más diámetro.</td></tr>
+        <tr><td>Manga izquierda o derecha</td><td>Cadena posterior o anterior, según el músculo objetivo.</td><td>Clasificación anatómica: 9 objetivos anteriores, 9 posteriores, 1 neutro.</td></tr>
+        <tr><td>Comba del eje</td><td>Volumen total de la sesión.</td><td>Una barra cargada se dobla; el <i>whip</i> es real.</td></tr>
+        <tr><td>Inclinación</td><td>Desequilibrio entre cadenas, hasta 7°.</td><td>Cargar más de un lado inclina la barra. Literalmente.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Interacción y respuesta</h3><span class="tag mono">Escritorio</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Su sesión convertida en objeto: dos pilas de discos de colores en una barra que se comba y se inclina. Debajo, la lectura numérica y una frase sobre qué cadena domina.</dd></div>
+      <div><dt>Hace</dt><dd>Arrastra horizontalmente para orbitar hasta 73°, con inercia al soltar y deriva de reposo que respeta el ángulo elegido. Arrastra en vertical para cambiar la altura de cámara. Las flechas del teclado hacen lo mismo. Pasa el cursor sobre un disco y hace clic para abrir su ficha.</dd></div>
+      <div><dt>Siente</dt><dd>Peso. La barra tiene inercia visual, se comba más cuanto más carga lleva y oscila con un periodo más lento cuando está pesada. El objeto responde como respondería el de verdad.</dd></div>
+      <div><dt>Descubre</dt><dd>Que trabaja mucho más una cadena que otra, antes de leer ninguna cifra. La inclinación se ve antes de que el ojo llegue al texto.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Respuesta del sistema</p>
+      <p>Añadir un movimiento desde cualquier punto del sitio hace caer un disco nuevo sobre la manga que le corresponde, con desvanecido de entrada; la comba y la inclinación se recalculan y se animan hacia su nuevo valor. Subir series ensancha su disco. Quitarlo lo retira y recompacta la pila. El texto inferior y la etiqueta <code>aria-label</code> del lienzo se reescriben en el mismo ciclo.</p>
+      <p class="why">La escena no tiene un estado propio: es una lectura de la sesión. No se puede desincronizar porque no guarda nada.</p>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Cursor, hover y profundidad</h3><span class="tag mono">Detalle</span></div>
+    <div class="quad">
+      <div><dt>Cursor</dt><dd>Dentro de la escena el puntero del sistema se oculta y lo sustituye un <b>calibrador</b>: una cruz fina en reposo, un anillo del color de la familia al posarse sobre un disco, y dos mordazas azules mientras se arrastra. Tres estados, ninguno decorativo: dicen qué se puede hacer ahí.</dd></div>
+      <div><dt>Hover</dt><dd>El disco se desliza 26 unidades hacia fuera de la pila, recibe un contorno claro y abre una etiqueta con nombre, familia, objetivo y series. La etiqueta sigue al disco mientras la barra gira.</dd></div>
+      <div><dt>Profundidad</dt><dd>Proyección en perspectiva propia con distancia focal, elipses escorzadas según la normal del disco, cilindros de canto entre cara y cara, orden de pintado por profundidad de cámara, rejilla de suelo que se desvanece con la distancia y sombras de contacto que siguen la diagonal real del eje.</dd></div>
+      <div><dt>Animación</dt><dd>Deriva de reposo de ±1,3°, oscilación de la comba cuyo periodo crece con la carga, interpolación exponencial hacia todos los objetivos y entrada escalonada de los discos. Con <code>prefers-reduced-motion</code> queda una imagen fija completamente legible.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Móvil</p>
+      <p>Sin cursor propio y sin hover. El arrastre con el dedo orbita igual, y <code>touch-action: pan-y</code> deja que el gesto vertical siga desplazando la página. Cuando nadie la toca, la barra gira sola según la posición de la sección en la pantalla: el scroll es la cámara, sin pedir permiso de giroscopio. Un toque selecciona el disco y muestra su etiqueta; el segundo toque abre la ficha. El lienzo baja a 230–300 px de alto y el encuadre se recalcula para que la barra siga ocupando el 66 % del ancho.</p>
+      <p class="why">El giro por scroll no es un truco: garantiza que quien nunca toque la escena vea igualmente que es un objeto con volumen.</p>
+    </div>
+  </div>
+
+  <div class="cols2">
+    <div>
+      <h3 style="margin-bottom:12px">Rendimiento y límites</h3>
+      <ul class="clean">
+        <li><b>Solo dibuja cuando se ve.</b> Un observador de intersección detiene el bucle al salir de pantalla.</li>
+        <li><b>Se recupera de cualquier tamaño.</b> Un <code>ResizeObserver</code> vuelve a dimensionar el lienzo si nació en una pestaña oculta o en un panel plegado.</li>
+        <li><b>Sin librerías.</b> Canvas 2D y matemática propia: nada que cargar desde fuera.</li>
+        <li><b>Giro acotado.</b> El orbitado se limita a los ángulos donde la escena sigue leyéndose como una barra.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">Accesibilidad</h3>
+      <ul class="clean">
+        <li><b>El lienzo se describe.</b> <code>role="img"</code> con una etiqueta que se reescribe con cada cambio: discos, series y reparto entre cadenas.</li>
+        <li><b>Teclado.</b> La escena es enfocable y las flechas la orbitan; el texto inferior queda asociado con <code>aria-describedby</code>.</li>
+        <li><b>Nada exclusivo.</b> Cada movimiento de la barra existe también como fila accesible en la lista de la sesión. La escena aporta comprensión, nunca información única.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="movimiento">
+  <div class="sec-head">
+    <p class="eyebrow">Sistema</p>
+    <h2>Lenguaje de movimiento</h2>
+    <p class="lede">Las duraciones no son redondeos arbitrarios: reproducen el tempo de una repetición. Bajar despacio, sostener, empujar rápido. Toda la interfaz obedece esa misma cadencia.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Token</th><th>Valor</th><th>Fase</th><th>Dónde se usa</th></tr></thead>
+      <tbody>
+        <tr><td><code>--t-exc</code></td><td class="mono">620 ms</td><td>Excéntrica</td><td>Apariciones al hacer scroll, entrada de la hoja lateral, crecimiento de barras, destello del panel.</td></tr>
+        <tr><td><code>--t-pau</code></td><td class="mono">240 ms</td><td>Pausa</td><td>Velo del modal, subrayado de navegación, aparición de la lectura flotante.</td></tr>
+        <tr><td><code>--t-con</code></td><td class="mono">130 ms</td><td>Concéntrica</td><td>Hover de botones, chips y tarjetas. Todo lo que responde al dedo o al cursor.</td></tr>
+        <tr><td><code>--e-exc</code></td><td class="mono">(.16,.84,.24,1)</td><td>Salida lenta</td><td>Curva de todo lo que aparece o se asienta.</td></tr>
+        <tr><td><code>--e-con</code></td><td class="mono">(.4,0,.2,1)</td><td>Respuesta</td><td>Curva de todo lo que reacciona a una acción directa.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols2" style="margin-top:26px">
+    <div>
+      <h3 style="margin-bottom:12px">Reglas de aplicación</h3>
+      <ul class="clean">
+        <li><b>Escalonado con techo.</b> Las tarjetas aparecen con 18 ms de diferencia y un máximo de 24 pasos: una rejilla de 48 no tarda el doble que una de 24.</li>
+        <li><b>Una sola cosa se mueve por gesto.</b> Al subir una serie se anima la barra y el total, no la fila entera.</li>
+        <li><b>Nada se mueve dos veces.</b> El observador de scroll deja de vigilar el elemento en cuanto lo revela.</li>
+        <li><b>Sin movimiento, sin pérdida.</b> Con <code>prefers-reduced-motion</code> se desactivan animaciones y la curva de la portada queda estática y legible, sin perder la lectura de fases.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">Accesibilidad</h3>
+      <ul class="clean">
+        <li><b>Teclado completo.</b> Regiones del esquema como botones con Enter y Espacio, foco atrapado en la hoja lateral, Escape cierra hoja y filtros.</li>
+        <li><b>Sin duplicados para lectores.</b> La mitad espejada de la figura va con <code>aria-hidden</code> y sin tabulación: veinte polígonos, diez destinos.</li>
+        <li><b>Estado anunciado.</b> Chips y segmentos usan <code>aria-pressed</code>; el veredicto y la confirmación del formulario son regiones <code>aria-live</code>.</li>
+        <li><b>Foco visible siempre.</b> Contorno azul de 2 px con separación, nunca suprimido.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="movsys">
+  <div class="sec-head">
+    <p class="eyebrow">Sistema</p>
+    <h2>Coreografía completa</h2>
+    <p class="lede">Seis duraciones, cuatro curvas y una regla: el movimiento reproduce el tempo de una repetición. Bajar despacio, sostener, empujar rápido. Nada se mueve más de una vez y nada se mueve sin decir algo.</p>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:26px">
+    <table>
+      <thead><tr><th>Token</th><th>Valor</th><th>Papel</th><th>Dónde</th></tr></thead>
+      <tbody>
+        <tr><td><code>--t-tap</code></td><td class="mono">90 ms</td><td>Respuesta al dedo</td><td>Pulsación de botón, chip que se marca.</td></tr>
+        <tr><td><code>--t-con</code></td><td class="mono">130 ms</td><td>Concéntrica</td><td>Hover, foco, flecha del botón, giro de cifra.</td></tr>
+        <tr><td><code>--t-pau</code></td><td class="mono">240 ms</td><td>Pausa</td><td>Velo del modal, subrayado, intercambio de texto.</td></tr>
+        <tr><td><code>--t-lay</code></td><td class="mono">420 ms</td><td>Capas</td><td>Hoja lateral, hoja de filtros, barrido de tema.</td></tr>
+        <tr><td><code>--t-exc</code></td><td class="mono">620 ms</td><td>Excéntrica</td><td>Apariciones, barras que crecen, asentamientos.</td></tr>
+        <tr><td><code>--t-orq</code></td><td class="mono">900 ms</td><td>Orquestación</td><td>Coreografía de carga y líneas del titular.</td></tr>
+        <tr><td><code>--e-exc</code></td><td class="mono">(.16,.84,.24,1)</td><td>Sale y se asienta</td><td>Todo lo que aparece o llega a su sitio.</td></tr>
+        <tr><td><code>--e-con</code></td><td class="mono">(.40,0,.20,1)</td><td>Responde y para</td><td>Todo lo que reacciona a una acción directa.</td></tr>
+        <tr><td><code>--e-both</code></td><td class="mono">(.65,0,.35,1)</td><td>Simétrica</td><td>Recorridos de ida y vuelta: barrido de tema.</td></tr>
+        <tr><td><code>--e-load</code></td><td class="mono">(.22,1,.30,1)</td><td>Entrada</td><td>Solo la carga de página. Un uso, un sentido.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Coreografía de carga</h3><span class="tag mono">0 → 900 ms</span></div>
+    <div class="quad">
+      <div><dt>Qué ocurre</dt><dd>La barra superior aparece a 0 ms. El antetítulo sube a 60. Las tres líneas del titular suben <b>tras una máscara</b>, una cada 75 ms, como una barra que se levanta. El párrafo y los botones a 400. Los contadores empiezan a subir a 520. La curva de tempo y sus pastillas cierran a 620 y 700.</dd></div>
+      <div><dt>Por qué así</dt><dd>Nada aparece por desenfoque ni por escala: son recursos que llaman la atención sobre el efecto en lugar de sobre el contenido. La máscara revela el texto por su línea de base, que es como se lee.</dd></div>
+      <div><dt>Si algo falla</dt><dd>Un guion en línea marca el estado inicial antes del primer pintado y un temporizador de 1,5 s lo retira pase lo que pase. Si el JavaScript no llega, el contenido se ve igual, sin animación.</dd></div>
+      <div><dt>Pestaña oculta</dt><dd>Si la página nace en segundo plano, el primer fotograma llega tarde y la coreografía se descarta: se muestra el contenido ya colocado en lugar de reproducir una entrada fuera de tiempo.</dd></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Apariciones, texto y profundidad</h3><span class="tag mono">Desplazamiento</span></div>
+    <div class="quad">
+      <div><dt>Aparición</dt><dd>Un observador revela cada grupo una sola vez y deja de vigilarlo. Los grupos marcados escalonan a sus hijos 70 ms cada uno: principios, testimonios, planes. Las tarjetas del atlas escalonan 18 ms con techo de 24 pasos, para que una rejilla de 48 no tarde el doble que una de 24.</dd></div>
+      <div><dt>Texto</dt><dd>Cuando el veredicto cambia, lo viejo sube y se desvanece y lo nuevo entra desde abajo, en 240 ms. Se aplica al veredicto de la sesión, a la lectura de la barra y al recuento del atlas, que además <b>rueda en la dirección del cambio</b>: entra por abajo si sube, por arriba si baja.</dd></div>
+      <div><dt>Profundidad</dt><dd>El bloque de texto de la portada se desplaza al −5 % de la velocidad del scroll. La banda del trazo <b>no se mueve</b>: está anclada al fondo de una portada con recorte, así que cualquier desvío la sacaba del encuadre. Un efecto que rompe lo que decora no es profundidad, es ruido. El cálculo ocurre una vez por fotograma, nunca por evento.</dd></div>
+      <div><dt>Hover</dt><dd>Una regla única: todo lo que responde al cursor usa 130 ms con la curva concéntrica. Tarjeta: barra de familia que crece desde la izquierda. Botón: la flecha adelanta 3 px. Chip: solo cambia el borde. Disco de la barra: sale de la pila.</dd></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Ejecución del ejercicio</h3><span class="tag mono">Animación de producto</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Dentro de cada ficha, una figura articulada repite el movimiento en bucle, con el segmento que trabaja pintado del color de su familia. Al lado, las tres fases del tempo; la que está en curso se enciende. Debajo, una barra de recorrido.</dd></div>
+      <div><dt>Hace</dt><dd><b>Arrastra para girarla</b> y mirar el gesto de perfil, en tres cuartos o de frente; un botón salta entre esas tres vistas y las flechas del teclado hacen lo mismo. Puede pausarla o bajarla a media velocidad.</dd></div>
+      <div><dt>Siente</dt><dd>Ritmo. La figura no se mueve a velocidad constante: baja en tres tiempos, se detiene uno y sube en uno. El tempo escrito en la ficha deja de ser una cifra y pasa a ser algo que se ve.</dd></div>
+      <div><dt>Descubre</dt><dd>Qué significa realmente <code>3-1-1</code> en ese ejercicio concreto, qué articulación manda en su patrón y —al girar la figura— cómo se separan los dos lados del cuerpo en un gesto que de perfil se solapaba.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Cómo está hecho</p>
+      <p>Un esqueleto <b>tridimensional</b> de cinemática directa: la columna vive en el plano sagital y los pares de miembros se separan en Z, así que la figura tiene volumen real y se puede orbitar. Longitudes de segmento fijas y dos poses por arquetipo definidas como ángulos, interpoladas con la misma curva de tempo que gobierna la portada. Interpolar ángulos y no coordenadas garantiza que ningún miembro se estire ni se rompa por el camino. El miembro cercano se pinta opaco y el lejano al 34 %: la profundidad se lee sin sombras. Dos parámetros más allá de los ángulos: <b>escala del tronco</b>, que permite que un encogimiento suba de verdad los hombros, y <b>giro axial</b>, que rota los hombros alrededor de la columna para que un giro de torso se distinga de una simple inclinación. Según el arquetipo, la figura se ancla por el pie, por la mano o por la cadera, de modo que el punto de apoyo se queda quieto como en la realidad. Los gestos que trabajan en el plano frontal —una elevación lateral, una apertura— rotan el brazo en ese plano, no en el sagital.</p>
+      <p style="margin-top:6px">Hay <b>27 arquetipos</b> reconocidos por el nombre original en inglés: press de banca, flexiones, aperturas, fondos, press de hombro, elevación lateral y frontal, remo, jalón, dominadas, encogimientos, sentadilla, zancada, prensa, extensión de cuádriceps, curl femoral, peso muerto, empuje de cadera, elevación de talones, crunch, plancha, elevación de piernas, giro, curl, extensión de tríceps, carrera y estiramiento. Cubren el <b>81 %</b> del catálogo y se rotulan «Ejecución». El 19 % restante recibe la referencia más cercana según su músculo objetivo y se rotula <b>«Referencia»</b>, con una nota que dice explícitamente qué se está mostrando y por qué. Ninguna ficha afirma enseñar un gesto que no es.</p>
+      <p class="k" style="margin-top:6px">Revisión de las poses</p>
+      <p>Los 27 arquetipos se revisaron uno a uno, en pose contraída y estirada. Veintiuno estaban bien. Seis no: en los fondos los pies llegaban al suelo, la prensa se leía como alguien inclinado de pie, el encogimiento y la elevación de talones no mostraban movimiento alguno —el anclaje al suelo cancelaba exactamente el desplazamiento de la cadera—, el giro de torso no giraba porque el esqueleto no tenía rotación axial, y el empuje de cadera resultaba ambiguo. Los seis están corregidos y vueltos a comprobar. En una segunda pasada se ajustaron otros cuatro: el pie ahora <b>apoya plano</b> cuando la pierna baja al suelo, en lugar de seguir la línea de la espinilla y hundirse bajo la plataforma —eso arreglaba de golpe el press de banca y las aperturas—; en la sentadilla las manos suben a agarrar la barra y el recorrido baja el doble; y en los fondos las piernas cuelgan rectas en vez de encogidas.</p>
+      <p class="k" style="margin-top:6px">Sobre los GIFs del repositorio</p>
+      <p>El dataset original incluye animaciones de cada ejercicio, pero son propiedad de <b>Gym visual</b> y su licencia no permite redistribuirlas: clonar el repositorio no concede derechos sobre ese material. Por eso el movimiento se dibuja aquí desde cero. Se pierde el detalle fotográfico y se gana algo que el GIF no daba: la fase del tempo señalada mientras ocurre.</p>
+      <p class="why">Diez patrones cubren los 1.324 movimientos. La figura enseña el patrón mecánico, que es exactamente la unidad con la que el resto del sitio clasifica, filtra y equilibra.</p>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Transiciones de capa</h3><span class="tag mono">Lo más parecido a cambiar de página</span></div>
+    <div class="quad">
+      <div><dt>Ficha</dt><dd>Entra desde la derecha en 620 ms con la curva excéntrica. Su contenido se escalona por dentro: ficha técnica, ejecución, justificación, musculatura, pasos. El foco salta al cierre y queda atrapado dentro.</dd></div>
+      <div><dt>Filtros en móvil</dt><dd>Suben desde abajo como hoja, con cabecera fija y un botón de confirmación al pie. Escape y el velo la cierran.</dd></div>
+      <div><dt>Tema</dt><dd>Usa la API de transiciones de vista: el tema nuevo se revela con un <b>barrido circular que nace en el propio botón</b>, no en el centro de la pantalla. Donde la API no existe, el cambio es instantáneo y correcto.</dd></div>
+      <div><dt>Secciones</dt><dd>Desplazamiento suave del navegador y un indicador de sección activa que se mueve solo, arriba y en la barra inferior de móvil. La posición del scroll nunca se anima a mano.</dd></div>
+    </div>
+  </div>
+
+  <div class="cols2">
+    <div>
+      <h3 style="margin-bottom:12px">Micro-interacciones</h3>
+      <ul class="clean">
+        <li><b>Disco que cae.</b> Añadir un movimiento hace aterrizar un disco en la manga que le toca y la barra se recomba.</li>
+        <li><b>Series que crecen.</b> El stepper mueve la barra de su familia en el mismo gesto.</li>
+        <li><b>Cifra que rueda.</b> El recuento del atlas entra por arriba o por abajo según suba o baje.</li>
+        <li><b>Ficha de filtro.</b> Aparece al activarse y desaparece al quitarla, sin recolocar la rejilla de golpe.</li>
+        <li><b>Aviso emergente.</b> Sube 20 px y se retira solo a los 2,6 s.</li>
+        <li><b>Cursor calibrador.</b> Tres estados dentro de la escena 3D: cruz, anillo del color de la familia, mordazas.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">Accesibilidad del movimiento</h3>
+      <ul class="clean">
+        <li><b>Una sola regla global.</b> Con <code>prefers-reduced-motion</code> se anulan coreografía, apariciones, intercambios de texto, giros de cifra y deriva de la barra.</li>
+        <li><b>Nada se pierde.</b> La figura de ejecución queda en la posición de trabajo, quieta y legible, con el botón de reproducir disponible por si la persona sí quiere verla.</li>
+        <li><b>Ningún movimiento es la única fuente.</b> Todo lo que se anima existe también como texto o como lista.</li>
+        <li><b>Sin bucles ociosos.</b> Los lienzos solo dibujan cuando están en pantalla; la figura detiene su bucle al pausar y al cerrar la ficha.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="estados">
+  <div class="sec-head">
+    <p class="eyebrow">Sistema</p>
+    <h2>Estados y microcopia</h2>
+    <p class="lede">Ningún estado dice solo lo que pasó. Todos dicen qué hacer a continuación, y ninguno se disculpa.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Estado</th><th>Qué dice</th><th>Salida que ofrece</th></tr></thead>
+      <tbody>
+        <tr><td>Atlas vacío</td><td>Ningún movimiento cumple los filtros a la vez.</td><td>Hasta tres botones con el recuento de quitar cada filtro.</td></tr>
+        <tr><td>Sesión vacía</td><td>Explica de dónde salen los movimientos y cuál es el tope.</td><td>Botón directo al atlas.</td></tr>
+        <tr><td>Tope de sesión</td><td>Doce movimientos es el límite de una sesión.</td><td>Aviso emergente; no bloquea nada más.</td></tr>
+        <tr><td>Movimiento añadido</td><td>Nombre del movimiento y total acumulado.</td><td>Aviso de 2,6 s con el contador.</td></tr>
+        <tr><td>Hueco cubierto</td><td>Nombre del movimiento y qué familia cubre.</td><td>Ya está añadido; el panel se destella.</td></tr>
+        <tr><td>Copia bloqueada</td><td>Tu navegador bloqueó el portapapeles.</td><td>Alternativa de imprimir sigue disponible.</td></tr>
+        <tr><td>Formulario inválido</td><td>Qué falta y para qué se pide.</td><td>Foco automático en el primer campo con problema.</td></tr>
+        <tr><td>Reserva enviada</td><td>Saludo por el nombre y la sesión generada.</td><td>Cargarla en el constructor o cambiar respuestas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="acabado">
+  <div class="sec-head">
+    <p class="eyebrow">Acabado</p>
+    <h2>Lo que separaba esto<br>de sentirse hecho a medida</h2>
+    <p class="lede">Una revisión de dirección de producto no empieza mirando, empieza midiendo. Estas son las cifras que había antes de tocar nada, y las que hay ahora.</p>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:26px">
+    <table>
+      <thead><tr><th>Medida</th><th>Antes</th><th>Ahora</th><th>Por qué importaba</th></tr></thead>
+      <tbody>
+        <tr><td>Tamaños de fuente</td><td class="mono">30</td><td class="mono">6 fijos + 4 fluidos</td><td>Veintiún tamaños distintos convivían en un rango de seis píxeles. Nadie distingue 10,88 de 10,96: eso no es matiz, es ausencia de sistema.</td></tr>
+        <tr><td>Valores de <i>gap</i></td><td class="mono">33</td><td class="mono">8 tokens + 3 fluidos + 4 relativos</td><td>El ritmo vertical cambiaba de sección en sección sin que ninguna razón lo pidiera.</td></tr>
+        <tr><td>Valores de tracking</td><td class="mono">23</td><td class="mono">3 pasos</td><td>Ocho declaraciones distintas para el mismo gesto: mayúsculas monoespaciadas separadas.</td></tr>
+        <tr><td>Radios</td><td class="mono">3 (uno suelto)</td><td class="mono">3 con intención</td><td>Un <code>9px</code> huérfano entre los <code>2px</code> del sistema.</td></tr>
+        <tr><td>Eje de la columna secundaria</td><td class="mono">5 ejes</td><td class="mono">1 eje</td><td>Con <i>flex</i> y <i>space-between</i>, el borde izquierdo de cada entradilla caía donde lo dejara su propia longitud.</td></tr>
+        <tr><td>Medida de lectura</td><td class="mono">39–71 ch</td><td class="mono">39–52 ch</td><td>Los párrafos del pie llegaban a setenta y un caracteres por línea.</td></tr>
+        <tr><td>domInteractive</td><td class="mono">160 ms</td><td class="mono">108 ms</td><td>950 KB de datos analizados como código fuente en lugar de como JSON.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Ocho defectos de acabado</h3><span class="tag mono">Encontrados midiendo</span></div>
+    <div class="quad">
+      <div><dt>La barra tapaba el destino</dt><dd>Cada enlace de navegación aterrizaba con el titular de la sección <b>debajo</b> de la barra pegajosa. <code>scroll-margin-top</code> reserva ahora sus 61 px más el aire, y el salto es suave.</dd></div>
+      <div><dt>No había forma de saltarse la nav</dt><dd>Un usuario de teclado tenía que recorrer toda la navegación en cada carga. Ahora el primer tabulador ofrece <b>Saltar al contenido</b>.</dd></div>
+      <div><dt>El foco se perdía</dt><dd>Un contorno plano desaparecía sobre superficies densas. Ahora son dos anillos —acento y fondo— que se leen sobre cualquier cosa, incluido un disco de color.</dd></div>
+      <div><dt>El táctil no devolvía nada</dt><dd>Chips, presets y tarjetas no tenían estado de pulsación: el dedo tocaba y no pasaba nada hasta que cambiaba el resultado. Ahora se hunden un 3 % en 90 ms.</dd></div>
+      <div><dt>Sin colores forzados</dt><dd>En modo de alto contraste de Windows la interfaz seguía pintando sus propios bordes y desaparecía. Ahora devuelve los colores del sistema.</dd></div>
+      <div><dt>Viudas en los párrafos</dt><dd>Bloques que terminaban con una palabra sola en su línea. <code>text-wrap:pretty</code> en todo el texto corrido y comillas colgadas en las citas.</dd></div>
+      <div><dt>El contador no acusaba recibo</dt><dd>Añadir un movimiento cambiaba una cifra en la esquina sin que nada lo señalara. Ahora late una vez, 380 ms.</dd></div>
+      <div><dt>Textos aproximados</dt><dd>«Restablecer filtros» → <b>Quitar todos los filtros</b>. «Completar lo que falta» → <b>Cubrir la familia más floja</b>. «Copiar» → <b>Copiar sesión</b>. Un control dice exactamente lo que hace.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="why">Ninguno de los ocho se ve en una captura. Todos se notan al usarlo, y son la diferencia entre una página que parece terminada y una que lo está.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ingenieria">
+  <div class="sec-head">
+    <p class="eyebrow">Ingeniería</p>
+    <h2>Cómo está construido</h2>
+    <p class="lede">Una sola página autocontenida, sin dependencias externas ni build de framework. Todo lo que hay dentro se puede leer, medir y romper a propósito para comprobar que se recupera.</p>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Arquitectura</h3><span class="tag mono">Módulos con nombre</span></div>
+    <div class="quad">
+      <div><dt>Origen</dt><dd>El sitio no se edita como un HTML de 1 MB: se ensambla desde <b>once módulos</b> —cinco de estilo, uno de marcado y cinco de comportamiento— más el dataset. Un script de ensamblado los une, inyecta los datos y valida que cada bloque exista.</dd></div>
+      <div><dt>Bloques</dt><dd><code>TRACE</code> curva de tempo · <code>SESION</code> estado y veredicto · <code>RIG</code> barra 3D · <code>EXEC</code> figura de ejecución · <code>BOOT</code> coreografía · <code>URL</code> estado enlazable · <code>SEO</code> metadatos · <code>UX</code> capa de interacción.</dd></div>
+      <div><dt>Sin globales</dt><dd>Todo vive en una función anónima. La comunicación entre módulos ocurre por eventos propios —<code>calibre:tema</code>— y por envoltura de funciones, no por variables sueltas en <code>window</code>.</dd></div>
+      <div><dt>Datos</dt><dd>1.324 registros con nombre en español, patrón mecánico, familia, nivel, prescripción y pasos. Se derivan en tiempo de compilación desde el dataset MIT original, no en el navegador.</dd></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Rendimiento</h3><span class="tag mono">Medido, no supuesto</span></div>
+    <div class="quad">
+      <div><dt>El problema</dt><dd>950 KB de datos escritos como literal de objeto obligan al motor a <b>analizarlos como código fuente</b>, que es el camino lento.</dd></div>
+      <div><dt>El cambio</dt><dd>Pasan como cadena y se abren con <code>JSON.parse</code>, que usa un analizador mucho más simple. Es la optimización estándar para cargas útiles grandes.</dd></div>
+      <div><dt>El resultado</dt><dd><b>domInteractive: 160 ms → 108 ms</b> (mediana de cinco cargas en frío cada una). Un tercio menos de tiempo hasta que la página responde.</dd></div>
+      <div><dt>Además</dt><dd><code>content-visibility:auto</code> en las secciones bajo el pliegue, con altura declarada para que el scroll no salte. Los tres lienzos solo dibujan cuando están en pantalla y paran al salir.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Robustez de los lienzos</p>
+      <p>Los tres —curva, barra y figura— comparten la misma defensa: si nacen con ancho cero, porque la pestaña estaba oculta o el panel plegado, un <code>ResizeObserver</code> los rehace en cuanto su caja tiene tamaño real. Sin eso, un lienzo mal dimensionado no se recuperaba nunca salvo redimensionando la ventana.</p>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Estado enlazable</h3><span class="tag mono">La URL es la fuente</span></div>
+    <div class="quad">
+      <div><dt>Ve</dt><dd>Al filtrar el atlas la dirección se actualiza: <code>#atlas?q=sentadilla&amp;f=2&amp;o=az</code>. Búsqueda, zona, familia, equipo, nivel, músculo, región del mapa, vista y orden.</dd></div>
+      <div><dt>Hace</dt><dd>Comparte ese enlace y quien lo abra ve exactamente los mismos resultados, con las fichas de filtro puestas y la sección ya a la vista.</dd></div>
+      <div><dt>Cómo</dt><dd>Se escribe con <code>replaceState</code> y 350 ms de retardo, para no llenar el historial con cada tecla. Se lee al cargar y también en <code>hashchange</code>, así funciona pegar una dirección en la barra.</dd></div>
+      <div><dt>Por qué importa</dt><dd>Es lo que hace verdadera la <code>SearchAction</code> de los datos estructurados: la plantilla de URL que se declara existe y responde.</dd></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>SEO dentro de un contenedor ajeno</h3><span class="tag mono">Lo posible y lo no</span></div>
+    <div class="quad">
+      <div><dt>Se hace</dt><dd>Idioma del documento antes del primer pintado. Descripción, Open Graph y Twitter Card inyectadas en <code>head</code>. Datos estructurados <code>WebSite</code> + <code>WebPage</code> + <code>ItemList</code> en el cuerpo, que es donde son válidos.</dd></div>
+      <div><dt>No se hace</dt><dd>No se declara ninguna <code>Organization</code> ni <code>Offer</code>. La marca es una maqueta: emitir datos estructurados de un negocio y unos precios que no existen sería fabricar un registro.</dd></div>
+      <div><dt>Semántica</dt><dd>Un solo <code>h1</code>, jerarquía sin saltos, las ocho secciones con nombre accesible por <code>aria-labelledby</code>, y ningún enlace que diga «aquí» o «ver más».</dd></div>
+      <div><dt>Límite honesto</dt><dd>La página se publica dentro de un contenedor cuyo <code>head</code> no controlamos. Los metadatos se inyectan por script: los rastreadores que ejecutan JavaScript los leen; los que no, solo verán el título.</dd></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="hd"><h3>Accesibilidad</h3><span class="tag mono">Auditada y corregida</span></div>
+    <div class="quad">
+      <div><dt>Contraste</dt><dd>Las etiquetas monoespaciadas estaban en <b>3,0:1</b> sobre el fondo claro, por debajo del mínimo AA. Ahora <b>4,9:1</b> en claro y <b>6,3:1</b> en oscuro. Los seis colores de familia superan 6:1 en oscuro.</dd></div>
+      <div><dt>Estructura</dt><dd>Había dos saltos de nivel —de <code>h2</code> a <code>h4</code> en los filtros y de <code>h3</code> a <code>h5</code> en el pie—. Corregidos: la secuencia ya no salta ningún nivel.</dd></div>
+      <div><dt>Teclado</dt><dd>Foco visible siempre, atrapado dentro de la ficha, Escape cierra hoja y filtros, flechas orbitan la barra y la figura, <code>/</code> salta al buscador.</dd></div>
+      <div><dt>Anuncio</dt><dd>Veredicto, lectura de la barra y confirmación del formulario son regiones <code>aria-live</code>. Los lienzos llevan <code>role="img"</code> con etiqueta que se reescribe con cada cambio.</dd></div>
+    </div>
+    <div class="foot">
+      <p class="k">Prueba de regresión</p>
+      <p>Veinticinco comprobaciones automatizadas sobre la página real: dataset, rejilla, buscador, restablecer, presets, mapa corporal, ficha, orbitado, sesión, completar huecos, barra 3D, veredicto, stepper, validación del formulario, generación y carga del plan, cambio de tema, idioma, metadatos, datos estructurados, jerarquía, nombres de sección y controles. <b>Veinticinco de veinticinco, sin errores en consola.</b></p>
+    </div>
+  </div>
+</section>
+
+<section id="movil">
+  <div class="sec-head">
+    <p class="eyebrow">Sistema</p>
+    <h2>Malla móvil</h2>
+    <p class="lede">Tres puntos de quiebre, cada uno resolviendo un problema distinto. El móvil no es la versión reducida: es la versión que se usa dentro del gimnasio, de pie y con una mano.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Ancho</th><th>Qué cambia</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">≤ 1080 px</td><td>Atlas y sesión pasan a una columna; el rail y el panel dejan de ser fijos.</td><td>Dos columnas con rail dejan de caber sin comprimir las tarjetas.</td></tr>
+        <tr><td class="mono">≤ 900 px</td><td>Principios y planes se apilan; los bordes verticales pasan a horizontales.</td><td>Tres columnas de texto por debajo de 300 px se vuelven ilegibles.</td></tr>
+        <tr><td class="mono">≤ 720 px</td><td>Barra inferior de cuatro destinos, filtros en hoja, ficha desde abajo, tabla de datos a dos columnas.</td><td>El pulgar alcanza la parte inferior de la pantalla; la superior no.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols2" style="margin-top:26px">
+    <div>
+      <h3 style="margin-bottom:12px">Decisiones propias del móvil</h3>
+      <ul class="clean">
+        <li><b>La sesión vive en la barra inferior</b> con su insignia: es el objeto que el usuario construye y tiene que estar siempre a un toque.</li>
+        <li><b>Los filtros se confirman, no se aplican en vivo.</b> La hoja termina en <b>Ver resultados</b> para que nadie decida a ciegas detrás de un panel que tapa la pantalla.</li>
+        <li><b>El contador en el botón de filtros</b> sustituye al rail visible: es la única forma de saber qué hay activo sin abrirlo.</li>
+        <li><b>La lectura flotante del esquema se apaga.</b> Sin hover fiable, el toque filtra directo en vez de simular un estado que no existe.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">Lo que no cambia</h3>
+      <ul class="clean">
+        <li>Los seis colores de familia y su significado.</li>
+        <li>La prescripción completa en la ficha: series, reps, descanso y tempo.</li>
+        <li>El veredicto de la sesión, palabra por palabra.</li>
+        <li>Las alternativas por equipo, que en el gimnasio son justo lo que más se necesita.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<nav class="toc" aria-label="Índice">
+  <b>Índice</b>
+  <a href="#principio">Principio</a>
+  <a href="#recorrido">Recorrido</a>
+  <a href="#navegacion">00 Navegación</a>
+  <a href="#portada">01 Portada</a>
+  <a href="#metodo">02 Método</a>
+  <a href="#cuerpo">03 El cuerpo</a>
+  <a href="#atlas">04 Atlas</a>
+  <a href="#ficha">05 Ficha</a>
+  <a href="#sesion">06 La sesión</a>
+  <a href="#programas">07 Programas</a>
+  <a href="#voces">08 Prueba social</a>
+  <a href="#reservar">09 Formulario</a>
+  <a href="#pie">10 Pie</a>
+  <a href="#barra">La barra</a>
+  <a href="#movimiento">Tempo</a>
+  <a href="#movsys">Coreografía</a>
+  <a href="#estados">Estados</a>
+  <a href="#acabado">Acabado</a>
+  <a href="#ingenieria">Ingeniería</a>
+  <a href="#movil">Malla móvil</a>
+</nav>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Documento de diseño de interacción del sitio Calibre. Los datos del catálogo proceden de hasaneyldrm/exercises-dataset bajo licencia MIT; la clasificación por patrón, las prescripciones, los nombres en español y el sistema visual son trabajo propio. Testimonios y precios son ilustrativos.</p>
+  </div>
+</footer>

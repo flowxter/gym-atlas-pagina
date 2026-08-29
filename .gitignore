@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.netlify/
+
+# dataset original: 17 MB, se descarga aparte para regenerar los datos
+exercises.json

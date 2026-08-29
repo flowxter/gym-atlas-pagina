@@ -1,0 +1,179 @@
+
+/* ══════════════════ SISTEMA DE MOVIMIENTO ═════════════════════════════════
+   Una repetición tiene tres tiempos: excéntrica 3, pausa 1, concéntrica 1.
+   Toda la interfaz obedece esa misma cadencia. Nada se mueve por adorno.     */
+
+:root{
+  --t-tap:   90ms;   /* respuesta inmediata al dedo o al clic            */
+  --t-con:  130ms;   /* concéntrica: hover, foco, cambios de estado      */
+  --t-pau:  240ms;   /* pausa: velos, subrayados, intercambio de texto   */
+  --t-lay:  420ms;   /* capas: hojas, paneles, cambios de tema           */
+  --t-exc:  620ms;   /* excéntrica: apariciones y asentamientos          */
+  --t-orq:  900ms;   /* orquestación: coreografía de carga               */
+
+  --e-exc: cubic-bezier(.16,.84,.24,1);   /* sale lento, se asienta      */
+  --e-con: cubic-bezier(.40,0,.20,1);     /* responde y para             */
+  --e-both:cubic-bezier(.65,0,.35,1);     /* recorridos simétricos       */
+  --e-load:cubic-bezier(.22,1,.30,1);     /* entrada de página           */
+}
+
+/* ── coreografía de carga ─────────────────────────────────────────────────
+   Seis pasos en 900 ms. El titular sube tras una máscara, línea por línea,
+   como una barra que se levanta; nada aparece por desenfoque ni por escala. */
+@keyframes cal-rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes cal-line{ from{ transform:translateY(104%); } to{ transform:none; } }
+@keyframes cal-fade{ from{ opacity:0; } to{ opacity:1; } }
+
+html.boot .nav,
+html.boot .hero-in > *,
+html.boot .trace-cap,
+html.boot .phase-key{ opacity:0; }
+
+html.play .nav        { animation:cal-fade var(--t-lay) var(--e-load) both; }
+html.play .hero-in > *{ animation:cal-rise var(--t-exc) var(--e-load) both; }
+html.play .hero-in > .eyebrow    { animation-delay: 60ms; }
+html.play .hero-in > h1          { animation:none; opacity:1; }
+html.play .hero-in > .hero-grid  { animation-delay:400ms; }
+html.play .trace-cap  { animation:cal-fade var(--t-exc) var(--e-load) 620ms both; }
+html.play .phase-key  { animation:cal-fade var(--t-exc) var(--e-load) 700ms both; }
+
+.lines span{ display:block; overflow:hidden; padding-bottom:.04em; }
+.lines i{ display:block; font-style:inherit; will-change:transform; }
+html.play .lines i{ animation:cal-line var(--t-orq) var(--e-load) both; }
+html.play .lines span:nth-child(1) i{ animation-delay:140ms; }
+html.play .lines span:nth-child(2) i{ animation-delay:215ms; }
+html.play .lines span:nth-child(3) i{ animation-delay:290ms; }
+
+/* ── apariciones al desplazar: el grupo entra, sus hijos se escalonan ───── */
+.rv.stag{ opacity:1; transform:none; transition:none; }
+.rv.stag > *{ opacity:0; transform:translateY(12px); }
+.rv.stag.in > *{
+  opacity:1; transform:none;
+  transition:opacity var(--t-exc) var(--e-exc), transform var(--t-exc) var(--e-exc);
+  transition-delay:calc(var(--i,0) * 70ms);
+}
+
+/* ── intercambio de texto: lo viejo baja, lo nuevo sube ────────────────── */
+.swap{ display:inline-block; transition:opacity var(--t-pau) var(--e-con), transform var(--t-pau) var(--e-con); }
+.swap.out{ opacity:0; transform:translateY(-6px); }
+.swap.in{ opacity:0; transform:translateY(6px); }
+
+/* ── profundidad: capas que se mueven a distinta velocidad ─────────────── */
+.par{ will-change:transform; }
+
+/* ── entrada escalonada del contenido de la ficha ──────────────────────── */
+.sheet.on .sheet-body > *{ animation:cal-rise var(--t-exc) var(--e-exc) both; }
+.sheet.on .sheet-body > *:nth-child(1){ animation-delay: 90ms; }
+.sheet.on .sheet-body > *:nth-child(2){ animation-delay:140ms; }
+.sheet.on .sheet-body > *:nth-child(3){ animation-delay:190ms; }
+.sheet.on .sheet-body > *:nth-child(4){ animation-delay:240ms; }
+.sheet.on .sheet-body > *:nth-child(5){ animation-delay:290ms; }
+.sheet.on .sheet-body > *:nth-child(n+6){ animation-delay:330ms; }
+
+/* ── cambio de tema: barrido circular desde el propio botón ────────────── */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){ animation:none; }
+  ::view-transition-new(root){
+    animation:cal-wipe var(--t-lay) var(--e-both);
+    transform-origin:var(--wx,50%) var(--wy,50%);
+  }
+  @keyframes cal-wipe{
+    from{ clip-path:circle(0% at var(--wx,50%) var(--wy,50%)); }
+    to  { clip-path:circle(140% at var(--wx,50%) var(--wy,50%)); }
+  }
+}
+
+/* ── micro: el botón primario adelanta su flecha ───────────────────────── */
+.btn .arw{ display:inline-block; transition:transform var(--t-con) var(--e-con); }
+.btn:hover .arw{ transform:translateX(3px); }
+.btn:active{ transform:translateY(1px); transition-duration:var(--t-tap); }
+
+/* ── micro: la cifra del contador rueda al cambiar ─────────────────────── */
+.roll{ display:inline-block; }
+@keyframes cal-roll-out{ to{ opacity:0; transform:translateY(-70%); } }
+@keyframes cal-roll-in { from{ opacity:0; transform:translateY(70%); } }
+.roll.up  { animation:cal-roll-in var(--t-con) var(--e-con); }
+.roll.down{ animation:cal-roll-in var(--t-con) var(--e-con) reverse; }
+
+/* ── rendimiento: el navegador no maqueta lo que aún no se ve ───────────
+   Las secciones bajo el pliegue declaran su altura aproximada para que el
+   salto de scroll no cambie, pero se saltan maquetado y pintado hasta que
+   entran en pantalla. No se aplica a la portada ni al atlas, que sí se ven
+   de entrada, ni a nada que contenga posicionamiento fijo.               */
+#voces, #programas, #reservar, footer{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 900px;
+}
+
+/* ══════════════════ EJECUCIÓN · figura animada ════════════════════════ */
+.exec{ border:1px solid var(--line); background:var(--surface); border-radius:2px; }
+.exec-top{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s-4);
+  padding:11px 14px; border-bottom:1px solid var(--line-soft);
+}
+.exec-top .who{
+  font-family:"Chivo Mono",monospace; font-size:var(--fs-0); letter-spacing:var(--tr-3);
+  text-transform:uppercase; color:var(--ink-3);
+}
+.exec-ctl{ display:flex; gap:var(--s-2); }
+.exec-ctl button{
+  font-family:"Chivo Mono",monospace; font-size:var(--fs-0); letter-spacing:var(--tr-2);
+  padding:.3em .55em; border:1px solid var(--line); border-radius:2px;
+  background:transparent; color:var(--ink-2); cursor:pointer; min-width:34px;
+  transition:color var(--t-con) var(--e-con), border-color var(--t-con) var(--e-con);
+}
+.exec-ctl button:hover{ color:var(--ink); border-color:var(--ink-3); }
+.exec-ctl button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--ground); }
+.exec-body{ display:grid; grid-template-columns:minmax(0,1fr) 118px; align-items:center; gap:var(--s-3); padding:10px 14px 14px; }
+.exec-stage{ position:relative; aspect-ratio:1/1; max-width:270px; width:100%; margin-inline:auto;
+  cursor:grab; touch-action:pan-y; border-radius:2px; }
+.exec-stage.grab{ cursor:grabbing; }
+.exec-stage:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+#execcv{ width:100%; height:100%; display:block; }
+.exec-hint{
+  position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
+  font-family:"Chivo Mono",monospace; font-size:var(--fs-0); letter-spacing:var(--tr-3);
+  text-transform:uppercase; color:var(--ink-3); opacity:0; pointer-events:none;
+  transition:opacity var(--t-pau) var(--e-con);
+}
+.exec-stage:hover .exec-hint, .exec-stage:focus-visible .exec-hint{ opacity:1; }
+.exec-note{
+  grid-column:1/-1; margin:2px 0 0; font-family:"Chivo Mono",monospace;
+  font-size:var(--fs-0); line-height:1.55; letter-spacing:var(--tr-1); color:var(--ink-3);
+}
+.exec-note b{ color:var(--ink-2); }
+.exec-phase{ display:flex; flex-direction:column; gap:var(--s-2); }
+.exec-phase .ph{
+  display:flex; align-items:center; gap:var(--s-3);
+  font-family:"Chivo Mono",monospace; font-size:var(--fs-0); letter-spacing:var(--tr-2);
+  text-transform:uppercase; color:var(--ink-3);
+  padding:5px 7px; border:1px solid transparent; border-radius:2px;
+  transition:color var(--t-con) var(--e-con), border-color var(--t-con) var(--e-con), background var(--t-con) var(--e-con);
+}
+.exec-phase .ph b{ color:var(--ink-3); font-variation-settings:"wght" 600; }
+.exec-phase .ph[data-on="1"]{ color:var(--ink); border-color:var(--accent); background:var(--accent-soft); }
+.exec-phase .ph[data-on="1"] b{ color:var(--accent); }
+.exec-bar{ grid-column:1/-1; height:2px; background:var(--line-soft); position:relative; overflow:hidden; }
+.exec-bar i{ position:absolute; inset:0 auto 0 0; background:var(--accent); width:0; }
+.seg-body{ stroke:var(--ink-2); stroke-width:7; stroke-linecap:round; fill:none; }
+.seg-work{ stroke:var(--fam,var(--accent)); stroke-width:8; stroke-linecap:round; fill:none; }
+.seg-head{ fill:var(--ink-2); }
+.seg-gear{ stroke:var(--ink); stroke-width:4.5; stroke-linecap:round; fill:none; }
+.seg-plate{ fill:var(--fam,var(--accent)); }
+.seg-floor{ stroke:var(--line); stroke-width:1.5; stroke-dasharray:4 5; }
+.seg-prop{ stroke:var(--line); stroke-width:6; stroke-linecap:round; fill:none; }
+
+@media (max-width:520px){
+  .exec-body{ grid-template-columns:1fr; }
+  .exec-phase{ flex-direction:row; flex-wrap:wrap; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html.boot .nav, html.boot .hero-in > *, html.boot .trace-cap, html.boot .phase-key{ opacity:1; }
+  html.play .nav, html.play .hero-in > *, html.play .lines i,
+  html.play .trace-cap, html.play .phase-key,
+  .sheet.on .sheet-body > *{ animation:none !important; opacity:1 !important; transform:none !important; }
+  .rv.stag > *, .rv.stag.in > *{ opacity:1 !important; transform:none !important; transition:none !important; }
+  .swap, .swap.out, .swap.in{ transition:none !important; opacity:1 !important; transform:none !important; }
+  .roll.up, .roll.down{ animation:none !important; }
+}

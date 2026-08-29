@@ -1,0 +1,35 @@
+# Atlas Calibre · configuración de despliegue
+#
+# El sitio es un único archivo autocontenido ya construido, así que no hace
+# falta comando de build en Netlify: basta con publicar la carpeta.
+# Para reconstruirlo en local:  python herramientas/ensamblar.py
+
+[build]
+  publish = "public"
+
+# ── cabeceras ──────────────────────────────────────────────────────────────
+# Netlify comprime con brotli automáticamente: el HTML de 1,17 MB viaja
+# alrededor de 250 KB. No hay nada que configurar para eso.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+
+# El HTML se revalida siempre: es un solo archivo y cada despliegue lo cambia.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# ── redirecciones ─────────────────────────────────────────────────────────
+# El estado del atlas vive en el fragmento (#atlas?q=…), que el servidor no
+# ve, así que no hace falta reescritura de rutas. Esta regla solo evita un
+# 404 si alguien inventa una ruta.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

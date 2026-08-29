@@ -1,0 +1,589 @@
+
+<a class="skip" href="#top">Saltar al contenido</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Calibre, inicio">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+        <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
+        <path d="M6 12v4M9 12v3M12 12v4M18 12v3M21 12v4" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      </svg>
+      <span class="brand-name">Calibre</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#metodo">Método</a>
+      <a href="#cuerpo">El cuerpo</a>
+      <a href="#empezar">Empezar</a>
+      <a href="#atlas">Atlas</a>
+      <a href="#sesion">Mi sesión</a>
+      <a href="#programas">Programas</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <a class="btn sm" href="#sesion" id="navcart">
+      <span class="nav-cart">Mi sesión <span class="n" id="navcount">0</span></span>
+    </a>
+  </div>
+</header>
+
+<nav class="mobar" aria-label="Navegación principal (móvil)">
+  <a href="#cuerpo" data-spy="cuerpo">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="4.6" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 10.5h12M12 9.5v12M7.5 21.5l1.5-6M16.5 21.5L15 15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    Mapa
+  </a>
+  <a href="#atlas" data-spy="atlas">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 13h7v7H3zM14 13h7v7h-7z" stroke="currentColor" stroke-width="1.7"/></svg>
+    Atlas
+  </a>
+  <a href="#sesion" data-spy="sesion">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M5 8v8M19 8v8M9 6v12M15 6v12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span class="badge-n" id="mocount" hidden>0</span>
+    Sesión
+  </a>
+  <a href="#reservar" data-spy="reservar">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    Reservar
+  </a>
+</nav>
+
+<main id="top">
+
+<!-- ═══════════════════════════ PORTADA ═══════════════════════════════════ -->
+<section class="hero" aria-labelledby="h-hero">
+  <canvas id="trace" aria-hidden="true"></canvas>
+  <div class="trace-cap" aria-hidden="true"><span>Trayectoria de barra · tempo 3·1·1</span><span>Arrastra sobre la curva para leer cada fase</span></div>
+  <div class="phase-key" id="phasekey" role="group" aria-label="Fases de una repetición">
+    <button type="button" data-ph="0"><span class="n">3</span> Excéntrica</button>
+    <button type="button" data-ph="1"><span class="n">1</span> Pausa</button>
+    <button type="button" data-ph="2"><span class="n">1</span> Concéntrica</button>
+  </div>
+  <div class="phase-read" id="phaseread" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow">Atlas del movimiento · Edición 2026</p>
+    <h1 id="h-hero" class="display lines"><span><i>No existe</i></span><span><i class="lo">el ejercicio</i></span><span><i>genérico.</i></span></h1>
+    <div class="hero-grid">
+      <div style="display:flex;flex-direction:column;gap:var(--s-7)">
+        <p class="lede">Mil trescientos veinticuatro movimientos catalogados por patrón, músculo objetivo y equipo disponible. Elige los tuyos, mide el equilibrio de tu sesión y entrena con criterio en lugar de por costumbre.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#atlas">Abrir el atlas <span class="arw">→</span></a>
+          <a class="btn ghost" href="#empezar">Responder cuatro preguntas</a>
+        </div>
+      </div>
+      <dl class="readout" aria-label="Contenido del atlas">
+        <div><dt>Movimientos</dt><dd class="mono" data-count="1324">0</dd></div>
+        <div><dt>Patrones</dt><dd class="mono" data-count="10">0</dd></div>
+        <div><dt>Objetivos</dt><dd class="mono" data-count="19">0</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ MÉTODO ═══════════════════════════════════ -->
+<section id="metodo" class="wrap" aria-labelledby="h-metodo">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Método · tempo 3·1·1</p>
+      <h2 id="h-metodo" class="display">Tres tiempos.<br>Uno por cada fase del método.</h2>
+    </div>
+    <p class="lede">La notación de tempo describe cómo se ejecuta una repetición: bajar, sostener, empujar. Calibre aplica la misma disciplina a cómo se decide una sesión.</p>
+  </div>
+  <div class="principles rv stag">
+    <article class="principle">
+      <p class="tempo mono">3 · EXCÉNTRICA</p>
+      <h3 class="display">Elegir antes que empujar</h3>
+      <p>Cada movimiento del atlas llega clasificado por patrón mecánico, músculo objetivo, musculatura secundaria y equipo. Sabes exactamente qué estás entrenando antes de tocar la barra.</p>
+    </article>
+    <article class="principle">
+      <p class="tempo mono">1 · PAUSA</p>
+      <h3 class="display">Medir el equilibrio</h3>
+      <p>Tu sesión se lee como un instrumento. Seis familias de movimiento, una sola barra por familia y un veredicto honesto sobre lo que te falta antes de empezar.</p>
+      <p class="live-note" id="livenote" aria-live="polite"><span class="dots" id="livedots"></span><span id="livetext">Aún no has elegido nada. Empieza por el atlas.</span></p>
+    </article>
+    <article class="principle">
+      <p class="tempo mono">1 · CONCÉNTRICA</p>
+      <h3 class="display">Ejecutar sin ruido</h3>
+      <p>Series, repeticiones, descanso y tempo vienen prescritos por patrón. Nada que improvisar entre series: la decisión ya está tomada, solo queda levantar.</p>
+    </article>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ EL CUERPO ════════════════════════════════ -->
+<section id="cuerpo" class="wrap" aria-labelledby="h-cuerpo">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Mapa</p>
+      <h2 id="h-cuerpo" class="display">Empieza por el músculo,<br>no por la lista.</h2>
+      <p class="lede">Un esquema, no una ilustración: cada región es un filtro. Toca la zona que quieres entrenar y el atlas se reordena a su alrededor. La intensidad del relleno indica cuántos movimientos hay disponibles para esa región.</p>
+    </div>
+  </div>
+  <div class="body-lab">
+    <div class="figure-card rv">
+      <div class="figure-head">
+        <p class="eyebrow" style="margin:0">Esquema anterior</p>
+        <div class="seg" role="group" aria-label="Vista del esquema">
+          <button type="button" data-view="front" aria-pressed="true">Frente</button>
+          <button type="button" data-view="back" aria-pressed="false">Espalda</button>
+        </div>
+      </div>
+      <svg id="figure" viewBox="0 0 260 470" role="img" aria-label="Esquema corporal interactivo por regiones musculares"></svg>
+      <div class="peek" id="peek" aria-hidden="true"></div>
+      <div class="figure-cap">
+        <span id="figlabel">Ninguna región seleccionada</span>
+        <b id="figcount">1324 movimientos</b>
+      </div>
+    </div>
+    <div class="body-copy rv">
+      <div>
+        <p class="eyebrow" style="margin-bottom:var(--s-4)">Cobertura por zona</p>
+        <div class="stat-rows" id="statrows"></div>
+      </div>
+      <p class="lede" style="font-size:var(--fs-3)">El reparto no es casual: los grupos grandes admiten más variantes porque aceptan más ángulos, más agarres y más equipo. Un catálogo honesto lo enseña en lugar de esconderlo.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ PERFIL ═══════════════════════════════════ -->
+<section id="empezar" class="wrap" aria-labelledby="h-empezar">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Antes del catálogo</p>
+      <h2 id="h-empezar" class="display">Cuatro preguntas<br>y sales con una rutina.</h2>
+      <p class="lede">Mil trescientos movimientos no sirven de nada si no sabes cuáles te tocan hoy. Responde y el atlas te devuelve un reparto semanal completo, con series, repeticiones y descansos ajustados a tu objetivo.</p>
+    </div>
+  </div>
+
+  <div class="perfil">
+    <form class="pf-card" id="pf-form" onsubmit="return false">
+      <div class="pf-q">
+        <h3><b>01</b> ¿Cuántos días puedes entrenar?</h3>
+        <div class="seg" id="pf-dias" role="group" aria-label="Días por semana"></div>
+      </div>
+      <div class="pf-q">
+        <h3><b>02</b> ¿Cuál es tu objetivo?</h3>
+        <div class="chips" id="pf-obj" role="group" aria-label="Objetivo"></div>
+      </div>
+      <div class="pf-q">
+        <h3><b>03</b> ¿Qué quieres priorizar?</h3>
+        <div class="chips" id="pf-zonas" role="group" aria-label="Familias a priorizar"></div>
+        <p class="hint">Opcional. Si eliges alguna, cada día lleva un accesorio extra para esa familia.</p>
+      </div>
+      <div class="pf-q">
+        <h3><b>04</b> ¿Con qué equipo cuentas?</h3>
+        <div class="chips" id="pf-equipo" role="group" aria-label="Equipo disponible"></div>
+      </div>
+      <div class="pf-foot">
+        <button class="btn" type="button" id="pf-ver">Ver mi rutina <span class="arw">→</span></button>
+        <button class="btn ghost sm" type="button" id="pf-reset">Borrar perfil</button>
+        <p class="legal">Orientación general de entrenamiento, no consejo médico. Si vienes de una lesión, consulta antes con un profesional.</p>
+      </div>
+    </form>
+
+    <div class="pf-out" id="pf-salida" hidden aria-live="polite">
+      <div class="pf-head">
+        <p class="eyebrow">Tu reparto</p>
+        <h3 class="display" id="pf-titulo">—</h3>
+        <p id="pf-resumen"></p>
+      </div>
+      <div class="pf-dias" id="pf-dias-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ATLAS ════════════════════════════════════ -->
+<section id="atlas" class="wrap" aria-labelledby="h-atlas">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Atlas · 1 324 entradas</p>
+      <h2 id="h-atlas" class="display">Todo el catálogo,<br>filtrado por lo que tienes a mano.</h2>
+    </div>
+    <p class="lede">Busca por nombre en español o en inglés. Cruza patrón, equipo y nivel. Añade a tu sesión desde cualquier ficha.</p>
+  </div>
+
+  <div class="atlas">
+    <aside class="rail" id="rail" aria-label="Filtros del atlas">
+      <div class="rail-head">
+        <h3 class="display">Filtros</h3>
+        <button class="icon-btn" type="button" id="railclose" aria-label="Cerrar filtros">✕</button>
+      </div>
+      <div class="presets">
+        <h3 class="eyebrow" style="margin:0 0 2px">¿Con qué cuentas hoy?</h3>
+        <div class="preset-row">
+          <button class="preset" type="button" data-preset="casa" aria-pressed="false"><span class="k">Casa</span>Peso corporal y bandas</button>
+          <button class="preset" type="button" data-preset="mancuernas" aria-pressed="false"><span class="k">Mínimo</span>Solo mancuernas</button>
+          <button class="preset" type="button" data-preset="gimnasio" aria-pressed="false"><span class="k">Sala</span>Barra, polea y máquina</button>
+          <button class="preset" type="button" data-preset="todo" aria-pressed="false"><span class="k">Sin límite</span>Todo el equipo</button>
+        </div>
+      </div>
+      <div class="search" id="searchbox">
+        <label for="q" class="eyebrow" style="margin-bottom:var(--s-3)">Buscar</label>
+        <input id="q" type="search" placeholder="Busca «press de banca», «glúteo», «bench press»…" autocomplete="off">
+        <button class="clear" type="button" aria-label="Limpiar búsqueda">✕</button>
+      </div>
+      <div class="fgroup"><h3>Zona</h3><div class="chips" id="f-body"></div></div>
+      <div class="fgroup"><h3>Familia de patrón</h3><div class="chips" id="f-fam"></div></div>
+      <div class="fgroup"><h3>Equipo</h3><div class="chips" id="f-eq"></div></div>
+      <div class="fgroup"><h3>Nivel</h3><div class="chips" id="f-lv"></div></div>
+      <button class="btn ghost sm" id="reset" type="button">Quitar todos los filtros</button>
+      <div class="rail-foot"><button class="btn" type="button" id="railapply">Ver resultados</button></div>
+    </aside>
+
+    <div>
+      <div class="tokens" id="tokens"></div>
+      <div class="results-bar">
+        <p class="count"><b id="rescount">0</b> movimientos <span id="resnote"></span></p>
+        <label class="eyebrow" style="gap:.6em">Orden
+          <select class="sortsel" id="sort" aria-label="Ordenar resultados">
+            <option value="rel">Recomendado</option>
+            <option value="az">A · Z</option>
+            <option value="lv">Nivel ascendente</option>
+            <option value="st">Más pasos</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn ghost" id="loadmore" type="button">Ver más movimientos</button></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ LA SESIÓN ════════════════════════════════ -->
+<section id="sesion" class="wrap" aria-labelledby="h-sesion">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">La sesión</p>
+      <h2 id="h-sesion" class="display">Tu sesión, leída<br>como un instrumento.</h2>
+      <p class="lede">Añade movimientos desde el atlas y observa cómo se reparte el trabajo entre las seis familias. El veredicto es automático y directo: te dice qué falta antes de que sea tarde para arreglarlo.</p>
+    </div>
+    <button class="btn ghost sm" id="printses" type="button">Imprimir sesión</button>
+  </div>
+
+  <div class="rig" id="rig">
+    <div class="rig-head">
+      <div>
+        <p class="eyebrow" style="margin-bottom:var(--s-3)">La barra</p>
+        <h3 class="display">Tu sesión, cargada.</h3>
+      </div>
+      <p>Cada movimiento es un disco calibrado. El color es su familia, el diámetro son sus series y el lado depende de si trabaja la cadena anterior o la posterior. Arrastra para girar la barra.</p>
+    </div>
+    <div class="rig-stage grabbable" id="rigstage" tabindex="0"
+         role="group" aria-label="Barra cargable. Usa las flechas para girarla."
+         aria-describedby="rigverdict">
+      <canvas id="rigcanvas" role="img" aria-label="Barra descargada"></canvas>
+      <div class="rig-tag" id="rigtag" aria-hidden="true"></div>
+      <div class="rig-cursor" id="rigcursor" data-state="idle" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none">
+          <circle class="ring" cx="17" cy="17" r="15"/>
+          <path class="cross" d="M17 8.5v5.5M17 20v5.5M8.5 17h5.5M20 17h5.5"/>
+          <path class="jaw" d="M3.5 9v16M30.5 9v16"/>
+        </svg>
+      </div>
+      <div class="rig-empty">
+        <p>La barra está descargada</p>
+        <a class="btn ghost sm" href="#atlas">Elegir movimientos en el atlas</a>
+      </div>
+    </div>
+    <div class="rig-read">
+      <span class="m" id="rigload">CARGA <b>0</b> series</span>
+      <span class="m" id="rigchain"></span>
+      <p class="verdict-bar" id="rigverdict"></p>
+    </div>
+  </div>
+
+  <div class="session">
+    <div class="slots" id="slots"></div>
+    <aside class="panel">
+      <div>
+        <p class="eyebrow" style="margin-bottom:var(--s-4)">Equilibrio por familia</p>
+        <div class="balance" id="balance"></div>
+      </div>
+      <dl class="totals">
+        <div><dt>Series</dt><dd class="mono" id="tsets">0</dd></div>
+        <div><dt>Duración est.</dt><dd class="mono" id="tmin">0′</dd></div>
+        <div><dt>Volumen</dt><dd class="mono" id="sesvol">0 kg</dd></div>
+        <div><dt>Sesiones</dt><dd class="mono" id="regcuenta">0</dd></div>
+      </dl>
+      <p class="verdict" id="verdict">Sin movimientos todavía. Añade al menos cuatro para obtener un veredicto.</p>
+      <div class="panel-acts">
+        <button class="btn sm" id="fillgap" type="button">Cubrir la familia más floja</button>
+        <button class="btn ghost sm" id="copyses" type="button">Copiar sesión</button>
+        <button class="btn ghost sm" id="clearses" type="button">Vaciar sesión</button>
+      </div>
+      <div class="reg" id="registro">
+        <button class="btn" type="button" id="regses">Registrar sesión de hoy <span class="arw">→</span></button>
+        <p class="hint" id="regvacio">Al registrarla se guarda con fecha y peso. La próxima vez el peso viene puesto, con el salto de disco si completaste las series.</p>
+        <div id="reglista" hidden>
+          <div class="reg-top">
+            <span class="m">Volumen acumulado</span>
+            <b id="regtotal">0 kg</b>
+          </div>
+          <div class="reg-barras" id="regbarras" role="img" aria-label="Volumen de las últimas sesiones"></div>
+          <ul id="regfilas"></ul>
+        </div>
+        <button class="btn ghost sm" id="regborrar" type="button" hidden>Borrar historial</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ VOCES ════════════════════════════════════ -->
+<section id="voces" class="wrap" aria-labelledby="h-voces">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Quién entrena así</p>
+      <h2 id="h-voces" class="display">Tres personas que dejaron<br>de improvisar.</h2>
+    </div>
+    <p class="lede">Cada ficha incluye el desequilibrio con el que llegaron. Es el dato que más se repite en la valoración inicial.</p>
+  </div>
+  <div class="voices rv stag">
+    <figure class="voice">
+      <blockquote>Llevaba dos años entrenando pecho y bíceps. La barra de tracción en cero fue incómoda de ver, y por eso funcionó.</blockquote>
+      <figcaption>
+        <div class="data">
+          <span><b>14</b><i>semanas</i></span>
+          <span><b>Tracción</b><i>familia ausente</i></span>
+        </div>
+        <span class="who">Andrés M. · 29 años · Cali</span>
+      </figcaption>
+    </figure>
+    <figure class="voice">
+      <blockquote>Entreno en la sala de mi edificio, con dos mancuernas. Filtrar por lo que tengo cambió mi manera de ver el catálogo entero.</blockquote>
+      <figcaption>
+        <div class="data">
+          <span><b>9</b><i>semanas</i></span>
+          <span><b>Mancuerna</b><i>equipo único</i></span>
+        </div>
+        <span class="who">Valentina R. · 34 años · Palmira</span>
+      </figcaption>
+    </figure>
+    <figure class="voice">
+      <blockquote>Volví después de una hernia. Que el tempo venga escrito en la ficha me quitó la ansiedad de inventar el ritmo sobre la marcha.</blockquote>
+      <figcaption>
+        <div class="data">
+          <span><b>22</b><i>semanas</i></span>
+          <span><b>Cadera</b><i>patrón a reconstruir</i></span>
+        </div>
+        <span class="who">Jorge T. · 46 años · Cali</span>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="legal" style="margin:14px 0 clamp(56px,7vw,104px)">Testimonios de una maqueta de diseño: personas y cifras son ilustrativas.</p>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ PROGRAMAS ════════════════════════════════ -->
+<section id="programas" class="wrap" aria-labelledby="h-programas">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Programas</p>
+      <h2 id="h-programas" class="display">El atlas es gratis.<br>El criterio se entrena.</h2>
+    </div>
+    <p class="lede">Catalogar movimientos es la parte fácil. Decidir cuáles, cuándo y con qué carga es donde se gana o se pierde un año de entrenamiento.</p>
+  </div>
+  <div class="plans rv stag">
+    <article class="plan">
+      <div><p class="eyebrow" style="margin-bottom:var(--s-4)">Atlas</p>
+        <div class="price"><b>Gratis</b></div></div>
+      <p class="lede" style="font-size:var(--fs-3)">Para quien ya sabe lo que busca y solo necesita el catálogo bien ordenado.</p>
+      <ul>
+        <li>1 324 movimientos con instrucciones paso a paso</li>
+        <li>Filtros por zona, patrón, equipo y nivel</li>
+        <li>Constructor de sesión con lectura de equilibrio</li>
+        <li>Se guarda en tu navegador, sin cuenta</li>
+      </ul>
+      <a class="btn ghost" href="#atlas">Usarlo ahora</a>
+    </article>
+    <article class="plan feat">
+      <span class="badge">Recomendado</span>
+      <div><p class="eyebrow" style="margin-bottom:var(--s-4);color:inherit;opacity:.65">Método</p>
+        <div class="price"><b>$59.000</b><span>COP / mes</span></div></div>
+      <p class="lede" style="font-size:var(--fs-3)">Programación periodizada sobre el atlas, ajustada cada semana a lo que registras.</p>
+      <ul>
+        <li>Mesociclos de 4 semanas con progresión de carga</li>
+        <li>Registro de series, RPE y marcas por movimiento</li>
+        <li>Sustituciones automáticas según el equipo del día</li>
+        <li>Revisión escrita de técnica sobre vídeo, dos al mes</li>
+      </ul>
+      <a class="btn ghost" href="#reservar">Empezar el método</a>
+    </article>
+    <article class="plan">
+      <div><p class="eyebrow" style="margin-bottom:var(--s-4)">Sala</p>
+        <div class="price"><b>$189.000</b><span>COP / mes</span></div></div>
+      <p class="lede" style="font-size:var(--fs-3)">Acompañamiento presencial en Cali para quien entrena en serio y quiere corrección en el momento.</p>
+      <ul>
+        <li>Todo lo del Método</li>
+        <li>Cuatro sesiones presenciales al mes</li>
+        <li>Valoración inicial de movilidad y patrones</li>
+        <li>Acceso a la sala fuera de horario pico</li>
+      </ul>
+      <a class="btn ghost" href="#reservar">Reservar valoración</a>
+    </article>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════ CIERRE ═══════════════════════════════════ -->
+<section id="reservar" class="wrap" aria-labelledby="h-reservar">
+  <div class="sect-head">
+    <div>
+      <p class="eyebrow">Primera sesión</p>
+      <h2 id="h-reservar" class="display">Trae tu equipo disponible.<br>Nosotros traemos el criterio.</h2>
+      <p class="lede">Valoración de movimiento de cuarenta minutos, sin costo. Responde cuatro preguntas y verás, aquí mismo, la sesión que saldría de tus respuestas antes de hablar con nadie.</p>
+    </div>
+  </div>
+  <div class="book">
+    <div style="display:flex;flex-direction:column;gap:var(--s-7)">
+      <div>
+        <p class="eyebrow" style="margin-bottom:var(--s-4)">Cómo funciona</p>
+        <ol class="steps" style="border-top:1px solid var(--line)">
+          <li><span><b style="color:var(--ink)">Respondes el formulario.</b> Cuatro preguntas: equipo, días, objetivo y cómo contactarte.</li>
+          <li><span><b style="color:var(--ink)">Ves tu sesión al instante.</b> Se arma con el mismo atlas que acabas de explorar, equilibrada entre las seis familias.</li>
+          <li><span><b style="color:var(--ink)">Vienes a la valoración.</b> Cuarenta minutos revisando patrones, rangos y cargas de partida.</li>
+          <li><span><b style="color:var(--ink)">Sales con un mesociclo.</b> Cuatro semanas escritas, con progresión y sustituciones.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form id="bookform" class="form-live" novalidate>
+        <div class="field" id="fld-nombre">
+          <label for="bk-nombre">Cómo te llamas</label>
+          <input id="bk-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="err-nombre">
+          <p class="err" id="err-nombre">Escribe tu nombre para saber a quién esperamos.</p>
+        </div>
+
+        <div class="field" id="fld-contacto">
+          <label for="bk-contacto">Correo o WhatsApp</label>
+          <input id="bk-contacto" name="contacto" type="text" autocomplete="email" aria-describedby="hint-contacto err-contacto" placeholder="tunombre@correo.com o 300 000 0000">
+          <p class="hint" id="hint-contacto">Solo para confirmar la hora. No se envía a ningún servidor.</p>
+          <p class="err" id="err-contacto">Necesitamos un correo válido o un número de diez dígitos.</p>
+        </div>
+
+        <div class="field" id="fld-equipo">
+          <fieldset>
+            <legend>Con qué equipo cuentas</legend>
+            <div class="chips" id="bk-equipo" role="group" aria-describedby="err-equipo"></div>
+            <p class="err" id="err-equipo">Elige al menos una opción; con eso filtramos el atlas.</p>
+          </fieldset>
+        </div>
+
+        <div class="field" id="fld-dias">
+          <fieldset>
+            <legend>Días que puedes entrenar</legend>
+            <div class="seg wide" id="bk-dias" role="group">
+              <button type="button" data-d="2" aria-pressed="false">2</button>
+              <button type="button" data-d="3" aria-pressed="true">3</button>
+              <button type="button" data-d="4" aria-pressed="false">4</button>
+              <button type="button" data-d="5" aria-pressed="false">5+</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field" id="fld-obj">
+          <label for="bk-obj">Qué buscas ahora</label>
+          <select id="bk-obj" name="objetivo">
+            <option value="fuerza">Ganar fuerza en los básicos</option>
+            <option value="hipertrofia" selected>Ganar masa muscular</option>
+            <option value="recomp">Recomponer y perder grasa</option>
+            <option value="volver">Volver a entrenar sin lesionarme</option>
+          </select>
+        </div>
+
+        <div class="form-foot">
+          <button class="btn" type="submit">Ver mi sesión y reservar <span class="arw">→</span></button>
+          <p class="legal">Maqueta de diseño: los datos no salen de tu navegador ni se envían a ningún servidor.</p>
+        </div>
+      </form>
+
+      <div class="done" id="bookdone" role="status" aria-live="polite">
+        <div>
+          <p class="eyebrow" style="margin-bottom:var(--s-3)">Reserva anotada</p>
+          <h3 class="display" id="donetitle" tabindex="-1">Listo.</h3>
+          <p class="lede" style="font-size:var(--fs-4);margin-top:10px" id="donecopy"></p>
+        </div>
+        <div class="card-out">
+          <header><span id="doneday">Día 1</span><span id="donemeta"></span></header>
+          <ol id="donelist"></ol>
+        </div>
+        <div class="panel-acts">
+          <button class="btn" type="button" id="doneload">Cargarla en mi sesión</button>
+          <button class="btn ghost" type="button" id="doneback">Cambiar respuestas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" aria-label="Pie de página">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="#top" style="margin-bottom:var(--s-4)">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M2 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
+        </svg>
+        <span class="brand-name">Calibre</span>
+      </a>
+      <p>Atlas del movimiento y método de entrenamiento.<br>Cali, Colombia.</p>
+    </div>
+    <div>
+      <h3>Atlas</h3>
+      <ul>
+        <li><a href="#empezar">Test de perfil</a></li>
+        <li><a href="#cuerpo">Mapa corporal</a></li>
+        <li><a href="#atlas">Catálogo completo</a></li>
+        <li><a href="#sesion">Constructor de sesión</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Programas</h3>
+      <ul>
+        <li><a href="#programas">Método</a></li>
+        <li><a href="#programas">Sala</a></li>
+        <li><a href="#voces">Quién entrena así</a></li>
+        <li><a href="#reservar">Valoración gratuita</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Datos</h3>
+      <p>Los 1 324 registros de ejercicio proceden de <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">hasaneyldrm/exercises-dataset</a>, publicados bajo licencia MIT. Nombres, clasificación por patrón, prescripciones y todo el material visual de esta página son propios.</p>
+      <p style="margin-top:10px">El material multimedia del repositorio original es propiedad de Gym visual y no se reproduce aquí.</p>
+    </div>
+  </div>
+</footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetname" aria-hidden="true">
+  <div class="sheet-top">
+    <div id="sheetglyph" class="glyph" aria-hidden="true"></div>
+    <div style="flex:1;min-width:0">
+      <h3 class="display" id="sheetname">—</h3>
+      <p class="sheet-sub" id="sheetsub">—</p>
+    </div>
+    <button class="icon-btn" id="sheetclose" type="button" aria-label="Cerrar ficha">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetbody"></div>
+  <div class="sheet-foot">
+    <button class="btn" id="sheetadd" type="button">Añadir a mi sesión</button>
+  </div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
