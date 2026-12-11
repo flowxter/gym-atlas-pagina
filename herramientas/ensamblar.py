@@ -23,13 +23,16 @@ def leer(*partes):
 
 ESTILO = ['01-cabecera-y-tokens.html', '02-componentes.css', '03-interaccion.css',
           '04-barra-3d.css', '05-movimiento.css', '06-acabado.css',
-          '07-perfil-y-registro.css']
+          '07-perfil-y-registro.css', '08-nutricion.css', '09-cuenta.css', '10-tactil.css']
 GUION = ['01-nucleo.js', '02-sesion-y-ux.js', '03-barra-3d.js', '04-coreografia.js',
-         '05-ejecucion-3d.js', '06-url-y-seo.js', '07-perfil.js', '08-registro.js']
+         '05-ejecucion-3d.js', '06-url-y-seo.js', '07-perfil.js', '08-registro.js',
+         '09-nutricion.js', '10-cuenta.js']
 
-cab, comp, inter, barra, mov, acab, perfil = [leer('estilo', n) for n in ESTILO]
+(cab, comp, inter, barra, mov, acab, perfil, nutricss,
+ cuentacss, tactilcss) = [leer('estilo', n) for n in ESTILO]
 cuerpo = leer('marcado', 'cuerpo.html')
-nucleo, sesion, barra3d, coreo, ejec, urlseo, perfjs, registro = [leer('guion', n) for n in GUION]
+(nucleo, sesion, barra3d, coreo, ejec, urlseo, perfjs, registro,
+ nutrijs, cuentajs) = [leer('guion', n) for n in GUION]
 
 
 def sub(txt, a, b, donde):
@@ -53,12 +56,13 @@ nucleo = sub(nucleo, 'state.q = qi.value.trim().toLowerCase();',
 
 # ── los módulos de comportamiento se marcan con /*==NOMBRE==*/ ────────────
 bloques = {}
-for fuente in (sesion, barra3d, coreo, ejec, urlseo, perfjs, registro):
+for fuente in (sesion, barra3d, coreo, ejec, urlseo, perfjs, registro, nutrijs, cuentajs):
     for trozo in fuente.split('/*==')[1:]:
         nombre, cuerpo_bloque = trozo.split('==*/', 1)
         bloques[nombre.strip()] = cuerpo_bloque
 
-ESPERADOS = {'TRACE', 'SESION', 'UX', 'RIG', 'EXEC', 'BOOT', 'URL', 'SEO', 'PERFIL', 'REGISTRO'}
+ESPERADOS = {'TRACE', 'SESION', 'UX', 'RIG', 'EXEC', 'BOOT', 'URL', 'SEO', 'PERFIL',
+             'REGISTRO', 'NUTRI', 'CUENTA'}
 faltan = ESPERADOS - set(bloques)
 assert not faltan, 'faltan bloques: ' + ', '.join(sorted(faltan))
 
@@ -78,7 +82,7 @@ nucleo = cortar(nucleo,
                 '/* ═══════════════════════ tema, contadores, reveal ═══════════════════════ */',
                 bloques['SESION'])
 
-ORDEN = ['REGISTRO', 'EXEC', 'BOOT', 'RIG', 'URL', 'SEO', 'PERFIL', 'UX']
+ORDEN = ['REGISTRO', 'EXEC', 'BOOT', 'RIG', 'URL', 'SEO', 'PERFIL', 'NUTRI', 'CUENTA', 'UX']
 nucleo = sub(nucleo, """/* ═══════════════════════ arranque ═══════════════════════════════════════ */
 buildFigure();
 syncChips();
@@ -95,15 +99,22 @@ renderSession();
 initURL();
 initSEO();
 initPerfil();
-initRegistro();""", 'arranque')
+initRegistro();
+initNutricion();
+initCuenta();""", 'arranque')
 
 # ── ensamblado ────────────────────────────────────────────────────────────
-comp = sub(comp, '</style>', inter + barra + mov + acab + perfil + '\n</style>', 'estilos')
-html = cab + comp + cuerpo + nucleo
+comp = sub(comp, '</style>',
+           inter + barra + mov + acab + perfil + nutricss + cuentacss + tactilcss + '\n</style>', 'estilos')
+html = cab + comp + '\n</head>\n<body>\n' + cuerpo + nucleo + '\n</body>\n</html>\n'
 
 # El motor analizaría un literal de objeto de 950 KB como código fuente. Pasarlo
 # como cadena y abrirlo con JSON.parse usa un analizador mucho más simple:
 # domInteractive baja de 160 ms a 108 ms.
+nutri = leer('datos', 'nutricion.json')
+assert '/*__NUTRI__*/' in html, 'falta el hueco de los datos de nutricion'
+html = html.replace('/*__NUTRI__*/', nutri)
+
 datos = leer('datos', 'movimientos.json')
 assert '/*__DATA__*/' in html
 BS = chr(92)
@@ -118,4 +129,5 @@ with open(SALIDA, 'w', encoding='utf-8') as f:
     f.write(html)
 
 kb = os.path.getsize(SALIDA) / 1024
-print('public/index.html  {:,.0f} KB  ({:,} movimientos)'.format(kb, datos.count('"i":')))
+print('public/index.html  {:,.0f} KB  ({:,} movimientos, {} recetas)'
+      .format(kb, datos.count('"i":'), nutri.count('"n":')))

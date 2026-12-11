@@ -1,82 +1,188 @@
 /*==EXEC==*/
 /* ═══════════════════ EJECUCIÓN · figura 3D orbitable ════════════════════
-   Esqueleto tridimensional: la columna vive en el plano sagital y los pares
-   de miembros se separan en Z, así que la figura se puede girar y mirar de
-   frente, de perfil o en tres cuartos. Dos poses por arquetipo, ángulos
-   interpolados con la curva de tempo del sitio.                            */
+   Esqueleto tridimensional de 12 grados de libertad: cada miembro tiene su
+   propio ángulo, así que una zancada tiene de verdad una pierna delante y
+   otra detrás, y los brazos cuelgan a plomo aunque el tronco esté inclinado.
 
-const SEG = { torso:40, head:13, hr:9, uarm:24, farm:23, thigh:34, shin:34, foot:12,
-              shw:24, hpw:17 };
+   CONVENIO DE ÁNGULOS (en grados, absolutos, nunca relativos al padre):
+     · tronco  `to`  ·  0 = recto hacia arriba, + = se inclina hacia +X
+     · miembros       ·  0 = colgando hacia abajo, + = gira hacia +X
+     · la figura mira hacia +X (a la derecha)
+
+   De ahí salen dos reglas que hacen que las poses se puedan razonar en vez
+   de ajustarlas a ojo:
+     espinilla = muslo − flexión de rodilla      (la rodilla solo dobla atrás)
+     antebrazo = brazo  + flexión de codo        (la mano se acerca por delante)
+
+   Los brazos a plomo son siempre 0, sea cual sea la inclinación del tronco:
+   por eso el peso muerto ya no necesita ángulos inventados.                */
+
+const SEG = { torso:40, head:13, hr:9, uarm:24, farm:23, thigh:34, shin:34,
+              foot:12, shw:24, hpw:17 };
 const GROUND = 168;
 
-/* pose = [torso, brazo, antebrazo, muslo, pierna, caderaX, caderaY,
-            escalaTorso = 1, giroAxial = 0]
-   A = contraída · B = estirada · A→B es la fase excéntrica                */
+/* pose base: de pie, mirando a +X, pies algo separados */
+const P0 = { to:2, hd:0, lu:-16, ll:-14, ru:16, rl:14, lt:-6, ls:-5, rt:6, rs:5,
+             hx:96, hy:96, ts:1, tw:0 };
+const po = o => Object.assign({}, P0, o);
+
+/* a = contraída (músculo corto) · b = estirada · a→b es la fase excéntrica */
 const ARCH = {
   /* ── empuje ─────────────────────────────────────────────────────────── */
   "press-banca": { label:"Press de banca", anchor:"hip", work:"arms", gear:"bar",
-    prop:"bench", propY:117, a:[90, 0, 0, 214, 162, 70, 108], b:[90, 76, -46, 214, 162, 70, 108] },
-  "flexiones":   { label:"Flexiones", anchor:"hand", ax:52, ay:GROUND, work:"arms", prop:"floor",
-    gear:"none", a:[100, 178, 182, 284, 276, 86, 116], b:[100, 146, 212, 284, 276, 86, 128] },
-  "aperturas":   { label:"Aperturas", anchor:"hip", work:"arms", gear:"dumbbell",
-    prop:"bench", propY:117, plane:"front",
-    a:[90, 8, 4, 214, 162, 70, 108], b:[90, 84, 14, 214, 162, 70, 108] },
-  "fondos":      { label:"Fondos", anchor:"hand", ax:64, ay:96, work:"arms", prop:"bars",
-    gear:"none", a:[6, 176, 180, 184, 176, 96, 108], b:[18, 138, 226, 186, 170, 96, 122] },
-  "press-hombro":{ label:"Press de hombro", anchor:"foot", work:"arms", gear:"bar", prop:null,
-    a:[2,   8,   2, 180, 180, 96, 96],  b:[2, 150, -24, 180, 180, 96, 96] },
-  "elev-lateral":{ label:"Elevación lateral", anchor:"foot", work:"arms", gear:"dumbbell",
-    plane:"front", a:[2,  86,   4, 180, 180, 96, 96], b:[2, 172, 176, 180, 180, 96, 96] },
-  "elev-frontal":{ label:"Elevación frontal", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2,  88,   4, 180, 180, 96, 96], b:[2, 174, 178, 180, 180, 96, 96] },
+    prop:"bench", propY:114, footFlat:true,
+    a:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:180, ll:180, ru:180, rl:180 }),
+    b:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:268, ll:184, ru:272, rl:186 }) },
+
+  "flexiones": { label:"Flexiones", anchor:"hand", ax:131, ay:GROUND, work:"arms",
+    prop:"floor", gear:"none",
+    a:po({ to:76, hd:6, lt:-66, ls:-66, rt:-68, rs:-68,
+           lu:-3, ll:0, ru:3, rl:0 }),
+    b:po({ to:76, hd:6, lt:-66, ls:-66, rt:-68, rs:-68,
+           lu:-58, ll:52, ru:-56, rl:54 }) },
+
+  "aperturas": { label:"Aperturas", anchor:"hip", work:"arms", gear:"dumbbell",
+    prop:"bench", propY:114, plane:"front", footFlat:true,
+    a:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:175, ll:178, ru:175, rl:178 }),
+    b:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:95, ll:100, ru:95, rl:100 }) },
+
+  "fondos": { label:"Fondos", anchor:"hand", ax:70, ay:98, work:"arms",
+    prop:"bars", gear:"none",
+    a:po({ to:10, lt:-14, ls:-118, rt:-10, rs:-122, lu:-4, ll:0, ru:4, rl:0 }),
+    b:po({ to:16, lt:-14, ls:-118, rt:-10, rs:-122, lu:-50, ll:48, ru:-48, rl:50 }) },
+
+  "press-hombro": { label:"Press de hombro", anchor:"foot", work:"arms", gear:"bar",
+    a:po({ lu:180, ll:180, ru:180, rl:180, lt:-5, ls:-4, rt:5, rs:4 }),
+    b:po({ lu:38, ll:167, ru:42, rl:163, lt:-5, ls:-4, rt:5, rs:4 }) },
+
+  "elev-lateral": { label:"Elevación lateral", anchor:"foot", work:"arms",
+    gear:"dumbbell", plane:"front",
+    a:po({ lu:92, ll:96, ru:92, rl:96 }),
+    b:po({ lu:4, ll:6, ru:4, rl:6 }) },
+
+  "elev-frontal": { label:"Elevación frontal", anchor:"foot", work:"arms",
+    gear:"dumbbell",
+    a:po({ lu:88, ll:90, ru:92, rl:94 }),
+    b:po({ lu:-2, ll:0, ru:2, rl:0 }) },
 
   /* ── tracción ───────────────────────────────────────────────────────── */
-  "remo":        { label:"Remo", anchor:"foot", work:"arms", gear:"bar",
-    a:[54, 250, 141, 168, 192, 96, 96], b:[54, 178, 180, 168, 192, 96, 96] },
-  "jalon":       { label:"Jalón", anchor:"foot", work:"arms", gear:"bar", prop:"seat",
-    a:[6,  40, -12, 92, 178, 96, 96],  b:[6,  12,   4, 92, 178, 96, 96] },
-  "dominadas":   { label:"Dominadas", anchor:"hand", ax:96, ay:26, work:"arms", gear:"none",
-    prop:"bar", a:[4,  44, -34, 186, 176, 96, 96], b:[2,  6,   2, 188, 176, 96, 96] },
-  "encogimientos":{label:"Encogimientos", anchor:"foot", work:"torso", gear:"bar",
-    a:[2, 176, 180, 180, 180, 96, 96, 1.12], b:[2, 176, 180, 180, 180, 96, 96, 0.9] },
+  "remo": { label:"Remo", anchor:"foot", work:"arms", gear:"bar",
+    a:po({ to:66, hd:-22, lt:-8, ls:-26, rt:8, rs:-10,
+           lu:-30, ll:-75, ru:-28, rl:-73 }),
+    b:po({ to:66, hd:-22, lt:-8, ls:-26, rt:8, rs:-10,
+           lu:-4, ll:0, ru:0, rl:2 }) },
+
+  "jalon": { label:"Jalón", anchor:"foot", work:"arms", gear:"bar", prop:"seat",
+    propY:124,
+    a:po({ to:-8, lt:85, ls:-5, rt:89, rs:-1, lu:28, ll:170, ru:32, rl:174 }),
+    b:po({ to:-8, lt:85, ls:-5, rt:89, rs:-1, lu:170, ll:176, ru:174, rl:180 }) },
+
+  "dominadas": { label:"Dominadas", anchor:"hand", ax:96, ay:26, work:"arms",
+    gear:"none", prop:"bar",
+    a:po({ to:-4, lt:-16, ls:-50, rt:-12, rs:-46, lu:32, ll:202, ru:36, rl:206 }),
+    b:po({ to:-2, lt:-10, ls:-30, rt:-6, rs:-26, lu:178, ll:180, ru:182, rl:180 }) },
+
+  "encogimientos": { label:"Encogimientos", anchor:"foot", work:"torso", gear:"bar",
+    a:po({ ts:1.10, lu:-4, ll:-2, ru:4, rl:2, lt:-5, ls:-4, rt:5, rs:4 }),
+    b:po({ ts:0.94, lu:-4, ll:-2, ru:4, rl:2, lt:-5, ls:-4, rt:5, rs:4 }) },
 
   /* ── pierna ─────────────────────────────────────────────────────────── */
-  "sentadilla":  { label:"Sentadilla", anchor:"foot", work:"legs", gear:"neck",
-    a:[4, 214, 338, 180, 180, 96, 96], b:[34, 214, 338, 118, 218, 96, 96] },
-  "zancada":     { label:"Zancada", anchor:"foot", work:"legs", gear:"dumbbell", alt:true,
-    a:[6, 178, 180, 180, 180, 96, 96], b:[10, 178, 180, 142, 196, 96, 96] },
-  "prensa":      { label:"Prensa de piernas", anchor:"hip", work:"legs", gear:"none",
-    prop:"seat", propY:146, a:[-60, 176, 180, 62, 62, 74, 132], b:[-60, 176, 180, 32, 132, 74, 132] },
-  "ext-cuadriceps":{label:"Extensión de cuádriceps", anchor:"hip", work:"legs", gear:"none",
-    prop:"seat", a:[4, 150, 196, 96, 96, 88, 112], b:[4, 150, 196, 96, 178, 88, 112] },
-  "curl-femoral":{ label:"Curl femoral", anchor:"hip", work:"legs", gear:"none", prop:"floor",
-    a:[92, 108, 120, 96,  10, 70, 128], b:[92, 108, 120, 96,  92, 70, 128] },
+  "sentadilla": { label:"Sentadilla", anchor:"foot", work:"legs", gear:"neck",
+    a:po({ to:4, lt:-4, ls:-3, rt:4, rs:3,
+           lu:-120, ll:74, ru:-116, rl:78 }),
+    b:po({ to:32, hd:-8, lt:50, ls:-60, rt:52, rs:-58,
+           lu:-120, ll:74, ru:-116, rl:78 }) },
+
+  "zancada": { label:"Zancada", anchor:"foot", work:"legs", gear:"dumbbell",
+    a:po({ to:6, rt:14, rs:-6, lt:-22, ls:-18, lu:-4, ll:-2, ru:4, rl:2 }),
+    b:po({ to:10, rt:38, rs:-52, lt:-28, ls:-78, lu:-4, ll:-2, ru:4, rl:2 }) },
+
+  "prensa": { label:"Prensa de piernas", anchor:"hip", work:"legs", gear:"none",
+    prop:"seat", propY:148,
+    a:po({ to:-55, hx:74, hy:132, lt:120, ls:118, rt:124, rs:122,
+           lu:-10, ll:-6, ru:10, rl:6 }),
+    b:po({ to:-55, hx:74, hy:132, lt:135, ls:55, rt:139, rs:59,
+           lu:-10, ll:-6, ru:10, rl:6 }) },
+
+  "ext-cuadriceps": { label:"Extensión de cuádriceps", anchor:"hip", work:"legs",
+    gear:"none", prop:"seat", propY:126,
+    a:po({ to:-4, hy:118, lt:86, ls:84, rt:90, rs:88, lu:-20, ll:-10, ru:20, rl:10 }),
+    b:po({ to:-4, hy:118, lt:86, ls:0, rt:90, rs:2, lu:-20, ll:-10, ru:20, rl:10 }) },
+
+  "curl-femoral": { label:"Curl femoral", anchor:"hip", work:"legs", gear:"none",
+    prop:"floor",
+    a:po({ to:90, hd:-12, hx:70, hy:160, lt:-88, ls:168, rt:-90, rs:172,
+           lu:85, ll:88, ru:88, rl:90 }),
+    b:po({ to:90, hd:-12, hx:70, hy:160, lt:-88, ls:-90, rt:-90, rs:-92,
+           lu:85, ll:88, ru:88, rl:90 }) },
+
   "peso-muerto": { label:"Peso muerto", anchor:"foot", work:"legs", gear:"bar",
-    a:[4, 178, 180, 180, 180, 96, 96], b:[64, 178, 180, 166, 188, 96, 96] },
-  "empuje-cadera":{label:"Empuje de cadera", anchor:"foot", work:"legs", gear:"bar",
-    prop:"bench", propY:104, a:[300, 176, 180, 95, 178, 96, 112],
-                             b:[318, 176, 180, 126, 186, 96, 136] },
-  "gemelos":     { label:"Elevación de talones", anchor:"hip", work:"legs", gear:"neck",
-    a:[2, 176, 180, 178, 172, 96, 82], b:[2, 176, 180, 180, 180, 96, 98] },
+    a:po({ to:4, lt:-4, ls:-3, rt:4, rs:3, lu:-2, ll:0, ru:2, rl:0 }),
+    b:po({ to:70, hd:-26, lt:18, ls:-28, rt:20, rs:-26,
+           lu:-2, ll:0, ru:2, rl:0 }) },
+
+  "empuje-cadera": { label:"Empuje de cadera", anchor:"foot", fx:130, work:"legs",
+    gear:"hip", prop:"bench", propY:124,
+    a:po({ to:-90, lt:90, ls:0, rt:94, rs:4,
+           lu:-95, ll:-92, ru:-91, rl:-88 }),
+    b:po({ to:-29, lt:134, ls:46, rt:138, rs:50,
+           lu:-95, ll:-92, ru:-91, rl:-88 }) },
+
+  "gemelos": { label:"Elevación de talones", anchor:"hip", work:"legs", gear:"neck",
+    footFlat:true,
+    a:po({ hy:84, lt:-4, ls:-3, rt:4, rs:3, lu:-120, ll:74, ru:-116, rl:78 }),
+    b:po({ hy:98, lt:-4, ls:-3, rt:4, rs:3, lu:-120, ll:74, ru:-116, rl:78 }) },
 
   /* ── core y otros ───────────────────────────────────────────────────── */
-  "crunch":      { label:"Crunch", anchor:"hip", work:"torso", gear:"none", prop:"floor",
-    a:[62, 116,  86, 138, 206, 74, 142], b:[92, 112,  84, 138, 206, 74, 142] },
-  "plancha":     { label:"Plancha", anchor:"hand", ax:52, ay:GROUND, work:"torso", gear:"none",
-    prop:"floor", a:[100, 168, 190, 284, 276, 86, 122], b:[106, 168, 190, 284, 276, 86, 130] },
-  "elev-piernas":{ label:"Elevación de piernas", anchor:"hand", ax:96, ay:26, work:"legs",
-    gear:"none", prop:"bar", a:[2, 6, 2, 96, 176, 96, 96], b:[2, 6, 2, 182, 178, 96, 96] },
-  "giro":        { label:"Giro de torso", anchor:"hip", work:"torso", gear:"dumbbell",
-    prop:"floor", a:[52, 118,  92, 130, 208, 76, 132, 1, -46],
-                  b:[52, 118,  92, 130, 208, 76, 132, 1,  46] },
-  "curl":        { label:"Curl de bíceps", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2, 172,  92, 180, 180, 96, 96], b:[2, 176, 178, 180, 180, 96, 96] },
-  "ext-triceps": { label:"Extensión de tríceps", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2, 174, 178, 180, 180, 96, 96], b:[2, 174, 104, 180, 180, 96, 96] },
-  "carrera":     { label:"Carrera", anchor:"foot", work:"legs", gear:"none", alt:true,
-    a:[12, 148, 116, 152, 192, 96, 92], b:[12, 214, 250, 206, 158, 96, 92] },
-  "estiramiento":{ label:"Estiramiento", anchor:"foot", work:"legs", gear:"none",
-    a:[3, 178, 180, 180, 180, 96, 96], b:[76, 176, 178, 178, 182, 96, 96] }
+  "crunch": { label:"Crunch", anchor:"hip", work:"torso", gear:"none", prop:"floor",
+    footFlat:true,
+    a:po({ to:-62, hx:92, hy:158, lt:130, ls:20, rt:134, rs:24,
+           lu:108, ll:112, ru:112, rl:116 }),
+    b:po({ to:-88, hx:92, hy:158, lt:130, ls:20, rt:134, rs:24,
+           lu:108, ll:112, ru:112, rl:116 }) },
+
+  "plancha": { label:"Plancha", anchor:"hand", ax:150, ay:GROUND, work:"torso",
+    gear:"none", prop:"floor",
+    a:po({ to:76, hd:6, lt:-86, ls:-86, rt:-88, rs:-88,
+           lu:-5, ll:85, ru:-3, rl:87 }),
+    b:po({ to:79, hd:4, lt:-86, ls:-86, rt:-88, rs:-88,
+           lu:-5, ll:85, ru:-3, rl:87 }) },
+
+  "elev-piernas": { label:"Elevación de piernas", anchor:"hand", ax:96, ay:26,
+    work:"legs", gear:"none", prop:"bar",
+    a:po({ to:-2, lt:88, ls:86, rt:92, rs:90, lu:178, ll:180, ru:182, rl:180 }),
+    b:po({ to:-2, lt:-2, ls:0, rt:2, rs:0, lu:178, ll:180, ru:182, rl:180 }) },
+
+  "giro": { label:"Giro de torso", anchor:"hip", work:"torso", gear:"dumbbell",
+    prop:"floor", footFlat:true,
+    a:po({ to:-34, hx:84, hy:156, lt:128, ls:22, rt:132, rs:26,
+           lu:75, ll:78, ru:79, rl:82, tw:-46 }),
+    b:po({ to:-34, hx:84, hy:156, lt:128, ls:22, rt:132, rs:26,
+           lu:75, ll:78, ru:79, rl:82, tw:46 }) },
+
+  "curl": { label:"Curl de bíceps", anchor:"foot", work:"arms", gear:"dumbbell",
+    a:po({ lu:4, ll:100, ru:6, rl:104 }),
+    b:po({ lu:-2, ll:0, ru:2, rl:0 }) },
+
+  "ext-triceps": { label:"Extensión de tríceps", anchor:"foot", work:"arms",
+    gear:"dumbbell",
+    a:po({ lu:176, ll:178, ru:180, rl:182 }),
+    b:po({ lu:176, ll:250, ru:180, rl:254 }) },
+
+  "carrera": { label:"Carrera", anchor:"foot", work:"legs", gear:"none",
+    a:po({ to:12, rt:36, rs:-24, lt:-30, ls:-72,
+           ru:-36, rl:-78, lu:48, ll:96 }),
+    b:po({ to:12, lt:36, ls:-24, rt:-30, rs:-72,
+           lu:-36, ll:-78, ru:48, rl:96 }) },
+
+  "estiramiento": { label:"Estiramiento", anchor:"foot", work:"legs", gear:"none",
+    a:po({ to:3, lt:-4, ls:-3, rt:4, rs:3, lu:176, ll:178, ru:180, rl:182 }),
+    b:po({ to:80, hd:-30, lt:-4, ls:-3, rt:4, rs:3,
+           lu:-2, ll:0, ru:2, rl:0 }) }
 };
 
 /* arquetipo por patrón, cuando el nombre no dice nada más concreto */
@@ -145,67 +251,72 @@ function tempoOf(x){
   return x.p === 8 ? "continuo" : "sostener";
 }
 
+/* ── interpolación de poses ───────────────────────────────────────────── */
+const DOF = ["to","hd","lu","ll","ru","rl","lt","ls","rt","rs","hx","hy","ts","tw"];
+function mixPose(def, u){
+  const p = {};
+  for(const k of DOF) p[k] = def.a[k] + (def.b[k] - def.a[k]) * u;
+  return p;
+}
+
 /* ── esqueleto tridimensional ─────────────────────────────────────────── */
-function skeleton(p, def, u){
+function skeleton(p, def){
   const rad = d => d*Math.PI/180;
-  const [to, ua, fa, th, sh, hx, hy] = p;
-  const tScale = p[7] ?? 1, twist = rad(p[8] ?? 0);
-  const hip = [hx, hy, 0];
-  const along = (o, ang, len) => [o[0] + len*Math.sin(rad(ang)), o[1] - len*Math.cos(rad(ang)), o[2]];
-  const neck = along(hip, to, SEG.torso*tScale);
-  const head = along(neck, to, SEG.head);
-  const spine = along(hip, to, SEG.torso*tScale*.86);
+  /* arriba: 0 = hacia arriba · abajo: 0 = hacia abajo. En lienzo +Y baja. */
+  const arriba = (o,a,l) => [o[0] + l*Math.sin(rad(a)), o[1] - l*Math.cos(rad(a)), o[2]];
+  const abajo  = (o,a,l) => [o[0] + l*Math.sin(rad(a)), o[1] + l*Math.cos(rad(a)), o[2]];
+
+  const hip   = [p.hx, p.hy, 0];
+  const neck  = arriba(hip, p.to, SEG.torso*p.ts);
+  const head  = arriba(neck, p.to + p.hd, SEG.head);
+  const spine = arriba(hip, p.to, SEG.torso*p.ts*.86);
+  const tw    = rad(p.tw);
 
   const limbs = [];
-  for(const s of [1,-1]){
-    /* en gestos alternos el lado opuesto va medio ciclo por detrás */
-    const q = (def.alt && s === -1) ? mixPose(def, 1-u) : p;
-    const [qto, qua, qfa, qth, qsh] = q;
-    const sp = along(hip, qto, SEG.torso*(q[7] ?? 1)*.86);
+  /* s = +1 lado derecho (el que mira al espectador en vista de perfil) */
+  for(const L of [{ s:1, u:p.ru, f:p.rl, t:p.rt, k:p.rs },
+                  { s:-1, u:p.lu, f:p.ll, t:p.lt, k:p.ls }]){
+    const half = L.s*SEG.shw/2;
     /* el giro axial mueve el hombro alrededor del eje del tronco */
-    const tw = rad(q[8] ?? 0), half = s*SEG.shw/2;
-    const sho = [sp[0] + half*Math.sin(tw), sp[1], half*Math.cos(tw)];
+    const sho = [spine[0] + half*Math.sin(tw), spine[1], half*Math.cos(tw)];
     let elbow, hand;
     if(def.plane === "front"){
       /* el brazo abre hacia el costado: rota en el plano frontal */
-      elbow = [sho[0], sho[1] - SEG.uarm*Math.cos(rad(qua)), sho[2] + s*SEG.uarm*Math.sin(rad(qua))];
-      hand  = [elbow[0], elbow[1] - SEG.farm*Math.cos(rad(qfa)), elbow[2] + s*SEG.farm*Math.sin(rad(qfa))];
+      elbow = [sho[0], sho[1] + SEG.uarm*Math.cos(rad(L.u)), sho[2] + L.s*SEG.uarm*Math.sin(rad(L.u))];
+      hand  = [elbow[0], elbow[1] + SEG.farm*Math.cos(rad(L.f)), elbow[2] + L.s*SEG.farm*Math.sin(rad(L.f))];
     }else{
-      elbow = along([sho[0], sho[1], sho[2]], qua, SEG.uarm);
-      hand  = along(elbow, qfa, SEG.farm);
+      elbow = abajo(sho, L.u, SEG.uarm);
+      hand  = abajo(elbow, L.f, SEG.farm);
     }
-    const hp = [hip[0], hip[1], s*SEG.hpw/2];
-    const knee  = along(hp, qth, SEG.thigh);
-    const ankle = along(knee, qsh, SEG.shin);
-    /* Con la pierna hacia abajo el pie descansa plano. En una figura tumbada
-       apunta en sentido contrario a la cabeza; de pie, hacia delante.
-       En prono o en prensa sigue la línea de la espinilla. */
-    const plano = qsh > 150 && qsh < 235;
-    const haciaAtras = def.anchor === "hip" && ankle[0] < hip[0];
-    const toeAng = plano ? (haciaAtras ? 264 : 96) : qsh - 78;
-    const toe   = along(ankle, toeAng, SEG.foot);
-    limbs.push({ s, sho, elbow, hand, hp, knee, ankle, toe });
+    const hp    = [hip[0], hip[1], L.s*SEG.hpw/2];
+    const knee  = abajo(hp, L.t, SEG.thigh);
+    const ankle = abajo(knee, L.k, SEG.shin);
+    /* el pie descansa plano cuando el apoyo es el suelo; si no, sigue la
+       línea de la espinilla (puntas metidas en plancha, punta estirada
+       en prensa o tumbado). */
+    const flat = def.anchor === "foot" || def.footFlat;
+    const toe  = abajo(ankle, flat ? 90 : L.k + 78, SEG.foot);
+    limbs.push({ s:L.s, sho, elbow, hand, hp, knee, ankle, toe });
   }
   const sk = { hip, neck, head, spine, limbs };
 
   /* el apoyo no se mueve: el resto del cuerpo se desplaza hacia él */
   let dx = 0, dy = 0;
   if(def.anchor === "foot"){
-    const low = Math.max(limbs[0].ankle[1], limbs[1].ankle[1]);
-    dx = 96 - (limbs[0].ankle[0] + limbs[1].ankle[0])/2;
+    const low = Math.max(limbs[0].toe[1], limbs[1].toe[1]);
+    dx = (def.fx ?? 96) - (limbs[0].ankle[0] + limbs[1].ankle[0])/2;
     dy = GROUND - low;
   }else if(def.anchor === "hand"){
     dx = (def.ax ?? 96) - limbs[0].hand[0];
     dy = (def.ay ?? 26) - limbs[0].hand[1];
   }
   if(dx || dy){
-    const mv = p => { p[0] += dx; p[1] += dy; };
+    const mv = q => { q[0] += dx; q[1] += dy; };
     [hip, neck, head, spine].forEach(mv);
     limbs.forEach(l => [l.sho,l.elbow,l.hand,l.hp,l.knee,l.ankle,l.toe].forEach(mv));
   }
   return sk;
 }
-function mixPose(def, u){ return def.a.map((v,i)=> v + (def.b[i]-v)*u); }
 
 function createExec(x, mount){
   const info = archOf(x), def = ARCH[info.key], tempo = tempoOf(x);
@@ -303,7 +414,7 @@ function createExec(x, mount){
 
   function paint(u){
     if(!W && !size()) return;
-    const sk = skeleton(mixPose(def, u), def, u);
+    const sk = skeleton(mixPose(def, u), def);
     ctx.clearRect(0,0,W,H);
     drawProp();
     const work = COL.fam || COL.ink2;
@@ -322,10 +433,16 @@ function createExec(x, mount){
 
     if(def.gear === "bar" || def.gear === "neck"){
       const p = def.gear === "neck" ? [sk.neck[0], sk.neck[1], 0] : null;
-      const h1 = def.gear === "neck" ? [p[0], p[1], -52] : [sk.limbs[0].hand[0], sk.limbs[0].hand[1], 52];
-      const h2 = def.gear === "neck" ? [p[0], p[1],  52] : [sk.limbs[1].hand[0], sk.limbs[1].hand[1], -52];
+      const mx = p ? p[0] : (sk.limbs[0].hand[0] + sk.limbs[1].hand[0])/2;
+      const my = p ? p[1] : (sk.limbs[0].hand[1] + sk.limbs[1].hand[1])/2;
+      const h1 = [mx, my, -52], h2 = [mx, my, 52];
       line([h1, h2], COL.ink3, 4, .95);
       dot(h1, 7, work, .95); dot(h2, 7, work, .95);
+    }else if(def.gear === "hip"){
+      /* en el empuje de cadera la barra descansa sobre la pelvis, no en las manos */
+      line([[sk.hip[0], sk.hip[1]-6, -52], [sk.hip[0], sk.hip[1]-6, 52]], COL.ink3, 4, .95);
+      dot([sk.hip[0], sk.hip[1]-6, -52], 7, work, .95);
+      dot([sk.hip[0], sk.hip[1]-6,  52], 7, work, .95);
     }else if(def.gear === "dumbbell"){
       sk.limbs.forEach((l,i)=>{
         line([[l.hand[0], l.hand[1], l.hand[2]-9], [l.hand[0], l.hand[1], l.hand[2]+9]], work, 7, i ? .34 : .95);

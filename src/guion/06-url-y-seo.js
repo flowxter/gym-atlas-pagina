@@ -96,12 +96,12 @@ function initSEO(){
     document.head.appendChild(m);
   };
   meta("name", "description", DESC);
-  meta("property", "og:title", "Atlas Calibre");
+  meta("property", "og:title", "Brújula · tu norte en el gimnasio");
   meta("property", "og:description", DESC);
   meta("property", "og:type", "website");
   meta("property", "og:locale", "es_CO");
   meta("name", "twitter:card", "summary_large_image");
-  meta("name", "twitter:title", "Atlas Calibre");
+  meta("name", "twitter:title", "Brújula · tu norte en el gimnasio");
   meta("name", "twitter:description", DESC);
 
   const base = location.origin + location.pathname;
@@ -113,14 +113,14 @@ function initSEO(){
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": base + "#sitio", "name": "Atlas Calibre",
+      { "@type": "WebSite", "@id": base + "#sitio", "name": "Brújula · tu norte en el gimnasio",
         "inLanguage": "es", "description": DESC,
         "potentialAction": {
           "@type": "SearchAction",
           "target": { "@type": "EntryPoint", "urlTemplate": base + "#atlas?q={search_term_string}" },
           "query-input": "required name=search_term_string" } },
       { "@type": "WebPage", "@id": base + "#pagina", "isPartOf": { "@id": base + "#sitio" },
-        "name": "Atlas Calibre", "description": DESC, "inLanguage": "es",
+        "name": "Brújula · tu norte en el gimnasio", "description": DESC, "inLanguage": "es",
         "primaryImageOfPage": undefined,
         "hasPart": SECCIONES.map(([n, id])=> ({
           "@type": "WebPageElement", "name": n, "url": base + "#" + id })) },

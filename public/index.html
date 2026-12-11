@@ -1,4 +1,11 @@
-<title>Atlas Calibre</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Brújula · tu norte en el gimnasio</title>
 <script>
 /* la coreografía de carga necesita saberlo antes del primer pintado;
    el temporizador garantiza que nada quede oculto si el script falla */
@@ -873,13 +880,14 @@ footer a:hover{ color:var(--ink); border-color:var(--ink-3); }
 }
 
 @media (max-width:720px){
-  body{ padding-bottom:64px; }
+  body{ padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
   .phase-key{ position:static; order:2; margin-top:20px; }
   .phase-read{ display:none !important; }
 
   .mobar{
     position:fixed; left:0; right:0; bottom:0; z-index:80;
-    display:grid; grid-template-columns:repeat(4,1fr);
+    display:grid; grid-template-columns:repeat(5,1fr);
+    padding-bottom:env(safe-area-inset-bottom,0px);
     background:var(--ground);
     background:color-mix(in srgb, var(--ground) 94%, transparent);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
@@ -888,9 +896,11 @@ footer a:hover{ color:var(--ink); border-color:var(--ink-3); }
   .mobar a, .mobar button{
     background:none; border:0; color:var(--ink-3); cursor:pointer; text-decoration:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--s-1);
-    padding:9px 4px 10px; font-family:"Chivo Mono",monospace; font-size:var(--fs-0);
-    letter-spacing:var(--tr-2); text-transform:uppercase;
+    padding:9px 2px 10px; font-family:"Chivo Mono",monospace; font-size:10px;
+    letter-spacing:.04em; text-transform:uppercase;
+    min-width:0; white-space:nowrap; min-height:52px;
   }
+  @media (max-width:360px){ .mobar a, .mobar button{ font-size:9px; letter-spacing:0; } }
   .mobar [aria-current="true"]{ color:var(--ink); }
   .mobar svg{ width:17px; height:17px; }
   .mobar .badge-n{
@@ -1388,19 +1398,269 @@ footer p{ max-width:46ch; }
 .hist-b i{ display:block; width:100%; height:var(--h); background:var(--fam,var(--accent)); opacity:.8; }
 .hist-b:last-child i{ opacity:1; }
 
+/* ═══════════════════════ ALIMENTACIÓN ═══════════════════════════════════ */
+.nu-grid{ display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr);
+  gap:clamp(20px,3vw,44px); align-items:start; }
+@media (max-width:900px){ .nu-grid{ grid-template-columns:1fr; } }
+
+.nu-card-form{ background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r); padding:clamp(16px,2.4vw,24px); position:sticky; top:84px; }
+@media (max-width:900px){ .nu-card-form{ position:static; } }
+
+.nu-campo{ margin-bottom:18px; }
+.nu-campo > label, .nu-campo > .lbl{ display:block; font:600 11px/1 var(--mono);
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:9px; }
+.nu-campo .hint{ font-size:12px; color:var(--ink-3); margin-top:7px; line-height:1.5; }
+
+.nu-peso{ display:flex; align-items:center; gap:12px; }
+.nu-peso input{ flex:1; }
+.nu-peso output{ font:700 17px/1 var(--mono); color:var(--ink); min-width:62px; text-align:right; }
+
+.nu-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+.nu-chip{ border:1px solid var(--line); background:transparent; color:var(--ink-2);
+  border-radius:999px; padding:7px 13px 7px 11px; font-size:13px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; transition:.16s;
+  min-height:38px; }
+.nu-chip::before{ content:"·"; font-weight:700; width:12px; text-align:center;
+  color:var(--ink-3); }
+.nu-chip[data-est="si"]{ border-color:var(--ok,#2f9e6d); color:var(--ink);
+  background:color-mix(in srgb, var(--ok,#2f9e6d) 14%, transparent); }
+.nu-chip[data-est="si"]::before{ content:"✓"; color:var(--ok,#2f9e6d); }
+.nu-chip[data-est="no"]{ border-color:var(--bad,#c4543f); color:var(--ink-3);
+  text-decoration:line-through; }
+.nu-chip[data-est="no"]::before{ content:"✕"; color:var(--bad,#c4543f); text-decoration:none; }
+.nu-chip:hover{ border-color:var(--ink-3); }
+
+.nu-aviso{ margin-top:16px; padding:12px 14px; border-radius:10px;
+  border:1px solid color-mix(in srgb, var(--warn,#c99a2e) 42%, transparent);
+  background:color-mix(in srgb, var(--warn,#c99a2e) 10%, transparent);
+  font-size:12.5px; line-height:1.55; color:var(--ink-2); }
+
+.nu-meta{ font-size:14.5px; color:var(--ink-2); line-height:1.6; margin:0 0 16px; }
+.nu-vacio{ color:var(--ink-3); font-size:14.5px; line-height:1.6; }
+
+.nu-res{ margin-bottom:20px; }
+.nu-tot{ display:flex; flex-wrap:wrap; gap:6px 22px; margin-bottom:12px; }
+.nu-tot span{ font-size:13px; color:var(--ink-3); }
+.nu-tot b{ font:700 19px/1 var(--mono); color:var(--ink); margin-right:3px; }
+.nu-tot i{ font-style:normal; font-size:11.5px; opacity:.72; }
+.nu-barra{ display:flex; height:9px; border-radius:999px; overflow:hidden;
+  background:var(--line); }
+.nu-barra i[data-m="p"]{ background:var(--accent); }
+.nu-barra i[data-m="c"]{ background:var(--ink-3); }
+.nu-barra i[data-m="g"]{ background:color-mix(in srgb, var(--accent) 36%, var(--line)); }
+
+.nu-lista{ list-style:none; margin:0; padding:0; display:grid; gap:12px;
+  grid-template-columns:repeat(auto-fill, minmax(min(100%,250px), 1fr)); }
+.nu-card{ border:1px solid var(--line); border-radius:var(--r);
+  padding:15px 16px 16px; background:var(--surface-2); }
+.nu-tipo{ font:600 10px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent); }
+.nu-card h4{ margin:8px 0 6px; font-size:16px; line-height:1.3; }
+.nu-mac{ margin:0 0 10px; font:500 12px/1.4 var(--mono); color:var(--ink-3); }
+.nu-mac b{ color:var(--ink); }
+.nu-ing{ margin:0; padding-left:17px; color:var(--ink-2); font-size:13.5px; line-height:1.65; }
+
+.nu-mercado{ margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
+.nu-mercado summary{ cursor:pointer; font-size:14px; color:var(--ink-2); }
+.nu-mercado ul{ columns:2; column-gap:26px; margin:12px 0 0; padding-left:18px;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2); }
+@media (max-width:560px){ .nu-mercado ul{ columns:1; } }
+
+.nu-acc{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
+@media (max-width:560px){
+  .nu-acc .btn{ flex:1 1 100%; justify-content:center; }
+  .nu-tot{ gap:4px 16px; }
+  .nu-tot b{ font-size:17px; }
+}
+.nu-porcion{ margin:10px 0 0; font-size:12.5px; line-height:1.55; color:var(--ink-3); }
+.nu-porcion b{ color:var(--ink); }
+
+/* ═══════════════════════ CUENTA Y BIENVENIDA ════════════════════════════ */
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.sin-scroll, .sin-scroll body{ overflow:hidden; }
+
+#cu-wrap{ position:relative; }
+#cu-btn{ display:inline-flex; align-items:center; gap:8px; background:none;
+  border:1px solid var(--line); border-radius:999px; padding:4px 13px 4px 4px;
+  color:var(--ink-2); cursor:pointer; font:inherit; font-size:13px;
+  min-height:40px; transition:.16s; }
+#cu-btn:hover{ border-color:var(--ink-3); color:var(--ink); }
+.cu-av{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:var(--c,var(--accent)); color:#fff; font:700 13px/1 var(--mono);
+  flex:0 0 auto; }
+.cu-av-off{ background:transparent; border:1px dashed var(--ink-3); color:var(--ink-3); }
+.cu-nom{ max-width:92px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:620px){ .cu-nom{ display:none; } #cu-btn{ padding:4px; } }
+
+#cu-panel{ position:absolute; right:0; top:calc(100% + 9px); width:min(288px,86vw);
+  background:var(--ground); border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--shadow-2); padding:14px; z-index:120;
+  opacity:0; visibility:hidden; transform:translateY(-6px); transition:.18s; }
+#cu-wrap.open #cu-panel{ opacity:1; visibility:visible; transform:none; }
+.cu-tit{ margin:0 0 10px; font:600 10px/1 var(--mono); letter-spacing:.15em;
+  text-transform:uppercase; color:var(--ink-3); }
+.cu-lista{ list-style:none; margin:0 0 12px; padding:0; display:grid; gap:4px; }
+.cu-lista li{ display:flex; align-items:center; gap:4px; }
+.cu-fila{ flex:1; display:flex; align-items:center; gap:9px; background:none;
+  border:0; border-radius:9px; padding:7px 8px; color:var(--ink-2); cursor:pointer;
+  font:inherit; font-size:14px; text-align:left; min-height:42px; }
+.cu-fila:hover{ background:var(--surface-2); color:var(--ink); }
+.cu-fila[aria-current="true"]{ background:var(--surface-2); color:var(--ink); font-weight:600; }
+.cu-x{ background:none; border:0; color:var(--ink-3); cursor:pointer; padding:8px;
+  border-radius:8px; line-height:1; }
+.cu-x:hover{ color:var(--bad,#c4543f); background:var(--surface-2); }
+.cu-nada{ color:var(--ink-3); font-size:13.5px; padding:4px 8px 8px; }
+.cu-nuevo{ display:flex; gap:7px; }
+.cu-nuevo input{ flex:1; min-width:0; }
+.cu-nota{ margin:11px 0 0; font-size:11.5px; line-height:1.55; color:var(--ink-3); }
+
+/* ── bienvenida ───────────────────────────────────────────────────────── */
+#bienvenida{ position:fixed; inset:0; z-index:200; display:grid; place-items:center;
+  padding:20px; background:color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  overflow-y:auto; }
+.bi-caja{ width:min(620px,100%); background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r); padding:clamp(22px,4vw,38px); box-shadow:var(--shadow-2);
+  margin:auto; }
+.bi-caja h2{ margin:0 0 10px; font-size:clamp(25px,5.4vw,36px); line-height:1.08;
+  letter-spacing:-.02em; }
+.bi-caja > p{ margin:0 0 22px; color:var(--ink-2); font-size:15.5px; line-height:1.6; }
+#bi-form{ display:flex; gap:8px; margin-bottom:24px; }
+#bi-form input{ flex:1; min-width:0; }
+.bi-ops{ display:grid; gap:10px; }
+.bi-op{ display:flex; align-items:flex-start; gap:14px; text-align:left; width:100%;
+  background:var(--ground); border:1px solid var(--line); border-radius:var(--r);
+  padding:15px 16px; cursor:pointer; color:var(--ink); font:inherit; transition:.16s; }
+.bi-op:hover{ border-color:var(--accent); transform:translateY(-1px); }
+.bi-op b{ display:block; font-size:16px; margin-bottom:3px; }
+.bi-op span{ display:block; font-size:13.5px; color:var(--ink-3); line-height:1.5; }
+.bi-ic{ flex:0 0 36px; height:36px; border-radius:10px; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent);
+  font-size:17px; }
+#bi-saltar{ display:block; margin:20px auto 0; background:none; border:0;
+  color:var(--ink-3); font:inherit; font-size:13.5px; cursor:pointer;
+  text-decoration:underline; text-underline-offset:3px; padding:8px; }
+#bi-saltar:hover{ color:var(--ink-2); }
+@media (prefers-reduced-motion:reduce){ .bi-op:hover{ transform:none; } }
+
+/* El atributo `hidden` lo pone a display:none la hoja del navegador, que
+   pierde contra cualquier regla con un id. Varias piezas del sitio se
+   ocultan con `hidden`, así que la regla se refuerza una sola vez aquí. */
+[hidden]{ display:none !important; }
+
+/* ═══════════════════════ PANTALLA TÁCTIL ════════════════════════════════
+   El sitio se diseñó con ratón: casi todos los controles medían 22 px de
+   alto. Con el dedo eso no se acierta. Aquí se suben a 44 px, que es el
+   mínimo de las pautas de accesibilidad, solo cuando el puntero es grueso
+   o la pantalla es pequeña: en escritorio el diseño no cambia.           */
+
+@media (pointer:coarse), (max-width:720px){
+
+  .chip, .seg button, .pill{
+    min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+    padding-top:0; padding-bottom:0; padding-inline:14px;
+  }
+  .nu-chip{ min-height:44px; }
+  .btn{ min-height:44px; }
+  .btn.sm{ min-height:42px; }
+  .icon-btn{ min-width:44px; min-height:44px; }
+  .ph, .phase-key button, .phase-key > *{ min-height:38px; }
+  .brand{ min-height:40px; display:inline-flex; align-items:center; }
+
+  /* 16 px evita que Safari en iPhone haga zoom al tocar un campo */
+  input[type="text"], input[type="search"], input[type="tel"], input[type="email"],
+  input[type="number"], select, textarea{
+    min-height:44px; font-size:16px;
+  }
+  .sortsel, #sort{ min-height:44px; }
+
+  /* el deslizador del peso: la barra sigue fina, el área de agarre no */
+  input[type="range"]{ height:44px; }
+  input[type="range"]::-webkit-slider-thumb{ width:26px; height:26px; }
+  input[type="range"]::-moz-range-thumb{ width:26px; height:26px; }
+
+  /* enlaces de pie: 14 px de alto es imposible de acertar */
+  .foot a, footer a, .foot-col a{
+    display:inline-flex; align-items:center; min-height:36px;
+  }
+
+  /* los avisos que aparecen al pasar el ratón no sirven con el dedo */
+  .peek, .rig-tag, .exec-hint{ display:none !important; }
+
+  /* nada se escapa del ancho de la pantalla */
+  .wrap, .sec-head, .nu-grid, .pf-card{ min-width:0; }
+  img, canvas, svg, table, pre{ max-width:100%; }
+  .nu-card, .card, .mv-card{ overflow-wrap:anywhere; }
+}
+
+/* el ancho real de un iPhone SE son 320 px */
+@media (max-width:360px){
+  .chip, .nu-chip{ padding-inline:11px; font-size:12.5px; }
+  .nu-tot{ gap:3px 14px; }
+}
+
+/* respetar el recorte de las pantallas con muesca */
+@supports (padding:max(0px)){
+  @media (max-width:720px){
+    .wrap{ padding-left:max(var(--pad,18px), env(safe-area-inset-left));
+           padding-right:max(var(--pad,18px), env(safe-area-inset-right)); }
+  }
+}
+
 </style>
 
+</head>
+<body>
+
 <a class="skip" href="#top">Saltar al contenido</a>
+
+<div id="bienvenida" hidden role="dialog" aria-modal="true" aria-labelledby="bi-h">
+  <div class="bi-caja">
+    <h2 id="bi-h" class="display">¿Primera vez por aquí?</h2>
+    <p>Brújula es para quien entra al gimnasio sin saber qué hacer. No hace falta
+      cuenta ni correo: dinos cómo te llamas si quieres que guardemos tu rutina,
+      o entra directo y mira.</p>
+
+    <form id="bi-form">
+      <label class="sr-only" for="bi-nombre">Tu nombre</label>
+      <input id="bi-nombre" type="text" maxlength="22" placeholder="Tu nombre (opcional)"
+             autocomplete="given-name">
+      <button class="btn" type="submit">Empezar</button>
+    </form>
+
+    <div class="bi-ops">
+      <button type="button" class="bi-op" data-ir-a="#empezar">
+        <span class="bi-ic" aria-hidden="true">◎</span>
+        <span><b>No sé por dónde empezar</b>
+          <span>Cuatro preguntas y sales con una rutina para esta semana.</span></span>
+      </button>
+      <button type="button" class="bi-op" data-ir-a="#atlas">
+        <span class="bi-ic" aria-hidden="true">⌕</span>
+        <span><b>Quiero ver cómo se hace un ejercicio</b>
+          <span>Mil trescientos movimientos con una figura en 3D que puedes girar.</span></span>
+      </button>
+      <button type="button" class="bi-op" data-ir-a="#nutricion">
+        <span class="bi-ic" aria-hidden="true">◍</span>
+        <span><b>Quiero organizar lo que como</b>
+          <span>Un día completo de comidas con lo que te gusta y su lista de mercado.</span></span>
+      </button>
+    </div>
+
+    <button type="button" id="bi-saltar">Solo estoy mirando</button>
+  </div>
+</div>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="#top" aria-label="Calibre, inicio">
+    <a class="brand" href="#top" aria-label="Brújula, inicio">
       <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M2 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
         <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
         <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
         <path d="M6 12v4M9 12v3M12 12v4M18 12v3M21 12v4" stroke="currentColor" stroke-width="1" opacity=".55"/>
       </svg>
-      <span class="brand-name">Calibre</span>
+      <span class="brand-name">Brújula</span>
     </a>
     <nav class="nav-links" aria-label="Secciones">
       <a href="#metodo">Método</a>
@@ -1408,6 +1668,7 @@ footer p{ max-width:46ch; }
       <a href="#empezar">Empezar</a>
       <a href="#atlas">Atlas</a>
       <a href="#sesion">Mi sesión</a>
+      <a href="#nutricion">Comer</a>
       <a href="#programas">Programas</a>
     </nav>
     <button class="icon-btn" id="theme" type="button" aria-label="Cambiar tema" title="Cambiar tema">
@@ -1416,6 +1677,10 @@ footer p{ max-width:46ch; }
         <path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     </button>
+    <div id="cu-wrap">
+      <button type="button" id="cu-btn" aria-expanded="false" aria-haspopup="true"></button>
+      <div id="cu-panel" role="dialog" aria-label="Perfiles"></div>
+    </div>
     <a class="btn sm" href="#sesion" id="navcart">
       <span class="nav-cart">Mi sesión <span class="n" id="navcount">0</span></span>
     </a>
@@ -1435,6 +1700,10 @@ footer p{ max-width:46ch; }
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M5 8v8M19 8v8M9 6v12M15 6v12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span class="badge-n" id="mocount" hidden>0</span>
     Sesión
+  </a>
+  <a href="#nutricion" data-spy="nutricion">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v8a2 2 0 002 2h0a2 2 0 002-2V3M7 13v8M16 3c-1.5 2-2 4-2 6s.7 3 2 3v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    Comer
   </a>
   <a href="#reservar" data-spy="reservar">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -1483,7 +1752,7 @@ footer p{ max-width:46ch; }
       <p class="eyebrow">Método · tempo 3·1·1</p>
       <h2 id="h-metodo" class="display">Tres tiempos.<br>Uno por cada fase del método.</h2>
     </div>
-    <p class="lede">La notación de tempo describe cómo se ejecuta una repetición: bajar, sostener, empujar. Calibre aplica la misma disciplina a cómo se decide una sesión.</p>
+    <p class="lede">La notación de tempo describe cómo se ejecuta una repetición: bajar, sostener, empujar. Brújula aplica la misma disciplina a cómo se decide una sesión.</p>
   </div>
   <div class="principles rv stag">
     <article class="principle">
@@ -1731,6 +2000,71 @@ footer p{ max-width:46ch; }
 
 <hr class="rule">
 
+<!-- ═══════════════════════════ ALIMENTACIÓN ═════════════════════════════ -->
+<section id="nutricion" class="wrap" aria-labelledby="h-nutricion">
+  <div class="sec-head">
+    <span class="kicker">Alimentación</span>
+    <div class="sec-title">
+      <h2 id="h-nutricion" class="display">Entrenar es la mitad.<br>La otra mitad se come.</h2>
+      <p class="lead">Dinos qué te gusta y qué no, y armamos un día completo con recetas
+        ya escritas, con sus cantidades y su lista de mercado. Nada de contar nada a mano.</p>
+    </div>
+  </div>
+
+  <div class="nu-grid">
+    <form class="nu-card-form" id="nu-form" onsubmit="return false">
+      <div class="nu-campo">
+        <span class="lbl" id="l-obj">Qué buscas</span>
+        <div class="seg" id="nu-obj" role="group" aria-labelledby="l-obj"></div>
+      </div>
+
+      <div class="nu-campo">
+        <label for="nu-peso">Tu peso</label>
+        <div class="nu-peso">
+          <input type="range" id="nu-peso" min="35" max="200" step="1" value="70"
+                 oninput="this.nextElementSibling.value = this.value + ' kg'">
+          <output for="nu-peso">70 kg</output>
+        </div>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-com">Comidas al día</span>
+        <div class="seg" id="nu-comidas" role="group" aria-labelledby="l-com"></div>
+        <p class="hint">Con 4 o 5 añadimos snacks entre comidas.</p>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-dieta">Restricciones</span>
+        <div class="chips" id="nu-dieta" role="group" aria-labelledby="l-dieta"></div>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-gustos">Lo que te gusta y lo que no</span>
+        <div class="nu-chips" id="nu-gustos" role="group" aria-labelledby="l-gustos"></div>
+        <p class="hint">Pulsa una vez para marcarlo como favorito y otra vez para
+          descartarlo. Lo descartado no aparece en ninguna receta.</p>
+      </div>
+
+      <div class="nu-acc">
+        <button class="btn" type="button" id="nu-armar">Armar mi día <span class="arw">→</span></button>
+        <button class="btn ghost sm" type="button" id="nu-otra">Otra combinación</button>
+        <button class="btn ghost sm" type="button" id="nu-borrar">Borrar</button>
+      </div>
+
+      <p class="nu-aviso"><b>Esto es una orientación, no una dieta.</b> Las cifras salen de
+        rangos generales por peso corporal y no tienen en cuenta tu salud, tus análisis ni
+        tu historia. Antes de seguir un plan de alimentación, consúltalo con un nutricionista
+        o un médico, sobre todo si tomas medicación o tienes alguna condición.</p>
+    </form>
+
+    <div class="nu-out">
+      <p class="nu-meta" id="nu-meta"></p>
+      <div id="nu-salida" hidden aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+
 <!-- ═══════════════════════════ VOCES ════════════════════════════════════ -->
 <section id="voces" class="wrap" aria-labelledby="h-voces">
   <div class="sect-head">
@@ -1930,7 +2264,7 @@ footer p{ max-width:46ch; }
           <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
           <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
         </svg>
-        <span class="brand-name">Calibre</span>
+        <span class="brand-name">Brújula</span>
       </a>
       <p>Atlas del movimiento y método de entrenamiento.<br>Cali, Colombia.</p>
     </div>
@@ -2817,83 +3151,189 @@ function bloqueHistorial(x){
 }
 
 /* ═══════════════════ EJECUCIÓN · figura 3D orbitable ════════════════════
-   Esqueleto tridimensional: la columna vive en el plano sagital y los pares
-   de miembros se separan en Z, así que la figura se puede girar y mirar de
-   frente, de perfil o en tres cuartos. Dos poses por arquetipo, ángulos
-   interpolados con la curva de tempo del sitio.                            */
+   Esqueleto tridimensional de 12 grados de libertad: cada miembro tiene su
+   propio ángulo, así que una zancada tiene de verdad una pierna delante y
+   otra detrás, y los brazos cuelgan a plomo aunque el tronco esté inclinado.
 
-const SEG = { torso:40, head:13, hr:9, uarm:24, farm:23, thigh:34, shin:34, foot:12,
-              shw:24, hpw:17 };
+   CONVENIO DE ÁNGULOS (en grados, absolutos, nunca relativos al padre):
+     · tronco  `to`  ·  0 = recto hacia arriba, + = se inclina hacia +X
+     · miembros       ·  0 = colgando hacia abajo, + = gira hacia +X
+     · la figura mira hacia +X (a la derecha)
+
+   De ahí salen dos reglas que hacen que las poses se puedan razonar en vez
+   de ajustarlas a ojo:
+     espinilla = muslo − flexión de rodilla      (la rodilla solo dobla atrás)
+     antebrazo = brazo  + flexión de codo        (la mano se acerca por delante)
+
+   Los brazos a plomo son siempre 0, sea cual sea la inclinación del tronco:
+   por eso el peso muerto ya no necesita ángulos inventados.                */
+
+const SEG = { torso:40, head:13, hr:9, uarm:24, farm:23, thigh:34, shin:34,
+              foot:12, shw:24, hpw:17 };
 const GROUND = 168;
 
-/* pose = [torso, brazo, antebrazo, muslo, pierna, caderaX, caderaY,
-            escalaTorso = 1, giroAxial = 0]
-   A = contraída · B = estirada · A→B es la fase excéntrica                */
+/* pose base: de pie, mirando a +X, pies algo separados */
+const P0 = { to:2, hd:0, lu:-16, ll:-14, ru:16, rl:14, lt:-6, ls:-5, rt:6, rs:5,
+             hx:96, hy:96, ts:1, tw:0 };
+const po = o => Object.assign({}, P0, o);
+
+/* a = contraída (músculo corto) · b = estirada · a→b es la fase excéntrica */
 const ARCH = {
   /* ── empuje ─────────────────────────────────────────────────────────── */
   "press-banca": { label:"Press de banca", anchor:"hip", work:"arms", gear:"bar",
-    prop:"bench", propY:117, a:[90, 0, 0, 214, 162, 70, 108], b:[90, 76, -46, 214, 162, 70, 108] },
-  "flexiones":   { label:"Flexiones", anchor:"hand", ax:52, ay:GROUND, work:"arms", prop:"floor",
-    gear:"none", a:[100, 178, 182, 284, 276, 86, 116], b:[100, 146, 212, 284, 276, 86, 128] },
-  "aperturas":   { label:"Aperturas", anchor:"hip", work:"arms", gear:"dumbbell",
-    prop:"bench", propY:117, plane:"front",
-    a:[90, 8, 4, 214, 162, 70, 108], b:[90, 84, 14, 214, 162, 70, 108] },
-  "fondos":      { label:"Fondos", anchor:"hand", ax:64, ay:96, work:"arms", prop:"bars",
-    gear:"none", a:[6, 176, 180, 184, 176, 96, 108], b:[18, 138, 226, 186, 170, 96, 122] },
-  "press-hombro":{ label:"Press de hombro", anchor:"foot", work:"arms", gear:"bar", prop:null,
-    a:[2,   8,   2, 180, 180, 96, 96],  b:[2, 150, -24, 180, 180, 96, 96] },
-  "elev-lateral":{ label:"Elevación lateral", anchor:"foot", work:"arms", gear:"dumbbell",
-    plane:"front", a:[2,  86,   4, 180, 180, 96, 96], b:[2, 172, 176, 180, 180, 96, 96] },
-  "elev-frontal":{ label:"Elevación frontal", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2,  88,   4, 180, 180, 96, 96], b:[2, 174, 178, 180, 180, 96, 96] },
+    prop:"bench", propY:114, footFlat:true,
+    a:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:180, ll:180, ru:180, rl:180 }),
+    b:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:268, ll:184, ru:272, rl:186 }) },
+
+  "flexiones": { label:"Flexiones", anchor:"hand", ax:131, ay:GROUND, work:"arms",
+    prop:"floor", gear:"none",
+    a:po({ to:76, hd:6, lt:-66, ls:-66, rt:-68, rs:-68,
+           lu:-3, ll:0, ru:3, rl:0 }),
+    b:po({ to:76, hd:6, lt:-66, ls:-66, rt:-68, rs:-68,
+           lu:-58, ll:52, ru:-56, rl:54 }) },
+
+  "aperturas": { label:"Aperturas", anchor:"hip", work:"arms", gear:"dumbbell",
+    prop:"bench", propY:114, plane:"front", footFlat:true,
+    a:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:175, ll:178, ru:175, rl:178 }),
+    b:po({ to:90, hx:70, hy:104, lt:-52, ls:18, rt:-48, rs:22,
+           lu:95, ll:100, ru:95, rl:100 }) },
+
+  "fondos": { label:"Fondos", anchor:"hand", ax:70, ay:98, work:"arms",
+    prop:"bars", gear:"none",
+    a:po({ to:10, lt:-14, ls:-118, rt:-10, rs:-122, lu:-4, ll:0, ru:4, rl:0 }),
+    b:po({ to:16, lt:-14, ls:-118, rt:-10, rs:-122, lu:-50, ll:48, ru:-48, rl:50 }) },
+
+  "press-hombro": { label:"Press de hombro", anchor:"foot", work:"arms", gear:"bar",
+    a:po({ lu:180, ll:180, ru:180, rl:180, lt:-5, ls:-4, rt:5, rs:4 }),
+    b:po({ lu:38, ll:167, ru:42, rl:163, lt:-5, ls:-4, rt:5, rs:4 }) },
+
+  "elev-lateral": { label:"Elevación lateral", anchor:"foot", work:"arms",
+    gear:"dumbbell", plane:"front",
+    a:po({ lu:92, ll:96, ru:92, rl:96 }),
+    b:po({ lu:4, ll:6, ru:4, rl:6 }) },
+
+  "elev-frontal": { label:"Elevación frontal", anchor:"foot", work:"arms",
+    gear:"dumbbell",
+    a:po({ lu:88, ll:90, ru:92, rl:94 }),
+    b:po({ lu:-2, ll:0, ru:2, rl:0 }) },
 
   /* ── tracción ───────────────────────────────────────────────────────── */
-  "remo":        { label:"Remo", anchor:"foot", work:"arms", gear:"bar",
-    a:[54, 250, 141, 168, 192, 96, 96], b:[54, 178, 180, 168, 192, 96, 96] },
-  "jalon":       { label:"Jalón", anchor:"foot", work:"arms", gear:"bar", prop:"seat",
-    a:[6,  40, -12, 92, 178, 96, 96],  b:[6,  12,   4, 92, 178, 96, 96] },
-  "dominadas":   { label:"Dominadas", anchor:"hand", ax:96, ay:26, work:"arms", gear:"none",
-    prop:"bar", a:[4,  44, -34, 186, 176, 96, 96], b:[2,  6,   2, 188, 176, 96, 96] },
-  "encogimientos":{label:"Encogimientos", anchor:"foot", work:"torso", gear:"bar",
-    a:[2, 176, 180, 180, 180, 96, 96, 1.12], b:[2, 176, 180, 180, 180, 96, 96, 0.9] },
+  "remo": { label:"Remo", anchor:"foot", work:"arms", gear:"bar",
+    a:po({ to:66, hd:-22, lt:-8, ls:-26, rt:8, rs:-10,
+           lu:-30, ll:-75, ru:-28, rl:-73 }),
+    b:po({ to:66, hd:-22, lt:-8, ls:-26, rt:8, rs:-10,
+           lu:-4, ll:0, ru:0, rl:2 }) },
+
+  "jalon": { label:"Jalón", anchor:"foot", work:"arms", gear:"bar", prop:"seat",
+    propY:124,
+    a:po({ to:-8, lt:85, ls:-5, rt:89, rs:-1, lu:28, ll:170, ru:32, rl:174 }),
+    b:po({ to:-8, lt:85, ls:-5, rt:89, rs:-1, lu:170, ll:176, ru:174, rl:180 }) },
+
+  "dominadas": { label:"Dominadas", anchor:"hand", ax:96, ay:26, work:"arms",
+    gear:"none", prop:"bar",
+    a:po({ to:-4, lt:-16, ls:-50, rt:-12, rs:-46, lu:32, ll:202, ru:36, rl:206 }),
+    b:po({ to:-2, lt:-10, ls:-30, rt:-6, rs:-26, lu:178, ll:180, ru:182, rl:180 }) },
+
+  "encogimientos": { label:"Encogimientos", anchor:"foot", work:"torso", gear:"bar",
+    a:po({ ts:1.10, lu:-4, ll:-2, ru:4, rl:2, lt:-5, ls:-4, rt:5, rs:4 }),
+    b:po({ ts:0.94, lu:-4, ll:-2, ru:4, rl:2, lt:-5, ls:-4, rt:5, rs:4 }) },
 
   /* ── pierna ─────────────────────────────────────────────────────────── */
-  "sentadilla":  { label:"Sentadilla", anchor:"foot", work:"legs", gear:"neck",
-    a:[4, 214, 338, 180, 180, 96, 96], b:[34, 214, 338, 118, 218, 96, 96] },
-  "zancada":     { label:"Zancada", anchor:"foot", work:"legs", gear:"dumbbell", alt:true,
-    a:[6, 178, 180, 180, 180, 96, 96], b:[10, 178, 180, 142, 196, 96, 96] },
-  "prensa":      { label:"Prensa de piernas", anchor:"hip", work:"legs", gear:"none",
-    prop:"seat", propY:146, a:[-60, 176, 180, 62, 62, 74, 132], b:[-60, 176, 180, 32, 132, 74, 132] },
-  "ext-cuadriceps":{label:"Extensión de cuádriceps", anchor:"hip", work:"legs", gear:"none",
-    prop:"seat", a:[4, 150, 196, 96, 96, 88, 112], b:[4, 150, 196, 96, 178, 88, 112] },
-  "curl-femoral":{ label:"Curl femoral", anchor:"hip", work:"legs", gear:"none", prop:"floor",
-    a:[92, 108, 120, 96,  10, 70, 128], b:[92, 108, 120, 96,  92, 70, 128] },
+  "sentadilla": { label:"Sentadilla", anchor:"foot", work:"legs", gear:"neck",
+    a:po({ to:4, lt:-4, ls:-3, rt:4, rs:3,
+           lu:-120, ll:74, ru:-116, rl:78 }),
+    b:po({ to:32, hd:-8, lt:50, ls:-60, rt:52, rs:-58,
+           lu:-120, ll:74, ru:-116, rl:78 }) },
+
+  "zancada": { label:"Zancada", anchor:"foot", work:"legs", gear:"dumbbell",
+    a:po({ to:6, rt:14, rs:-6, lt:-22, ls:-18, lu:-4, ll:-2, ru:4, rl:2 }),
+    b:po({ to:10, rt:38, rs:-52, lt:-28, ls:-78, lu:-4, ll:-2, ru:4, rl:2 }) },
+
+  "prensa": { label:"Prensa de piernas", anchor:"hip", work:"legs", gear:"none",
+    prop:"seat", propY:148,
+    a:po({ to:-55, hx:74, hy:132, lt:120, ls:118, rt:124, rs:122,
+           lu:-10, ll:-6, ru:10, rl:6 }),
+    b:po({ to:-55, hx:74, hy:132, lt:135, ls:55, rt:139, rs:59,
+           lu:-10, ll:-6, ru:10, rl:6 }) },
+
+  "ext-cuadriceps": { label:"Extensión de cuádriceps", anchor:"hip", work:"legs",
+    gear:"none", prop:"seat", propY:126,
+    a:po({ to:-4, hy:118, lt:86, ls:84, rt:90, rs:88, lu:-20, ll:-10, ru:20, rl:10 }),
+    b:po({ to:-4, hy:118, lt:86, ls:0, rt:90, rs:2, lu:-20, ll:-10, ru:20, rl:10 }) },
+
+  "curl-femoral": { label:"Curl femoral", anchor:"hip", work:"legs", gear:"none",
+    prop:"floor",
+    a:po({ to:90, hd:-12, hx:70, hy:160, lt:-88, ls:168, rt:-90, rs:172,
+           lu:85, ll:88, ru:88, rl:90 }),
+    b:po({ to:90, hd:-12, hx:70, hy:160, lt:-88, ls:-90, rt:-90, rs:-92,
+           lu:85, ll:88, ru:88, rl:90 }) },
+
   "peso-muerto": { label:"Peso muerto", anchor:"foot", work:"legs", gear:"bar",
-    a:[4, 178, 180, 180, 180, 96, 96], b:[64, 178, 180, 166, 188, 96, 96] },
-  "empuje-cadera":{label:"Empuje de cadera", anchor:"foot", work:"legs", gear:"bar",
-    prop:"bench", propY:104, a:[300, 176, 180, 95, 178, 96, 112],
-                             b:[318, 176, 180, 126, 186, 96, 136] },
-  "gemelos":     { label:"Elevación de talones", anchor:"hip", work:"legs", gear:"neck",
-    a:[2, 176, 180, 178, 172, 96, 82], b:[2, 176, 180, 180, 180, 96, 98] },
+    a:po({ to:4, lt:-4, ls:-3, rt:4, rs:3, lu:-2, ll:0, ru:2, rl:0 }),
+    b:po({ to:70, hd:-26, lt:18, ls:-28, rt:20, rs:-26,
+           lu:-2, ll:0, ru:2, rl:0 }) },
+
+  "empuje-cadera": { label:"Empuje de cadera", anchor:"foot", fx:130, work:"legs",
+    gear:"hip", prop:"bench", propY:124,
+    a:po({ to:-90, lt:90, ls:0, rt:94, rs:4,
+           lu:-95, ll:-92, ru:-91, rl:-88 }),
+    b:po({ to:-29, lt:134, ls:46, rt:138, rs:50,
+           lu:-95, ll:-92, ru:-91, rl:-88 }) },
+
+  "gemelos": { label:"Elevación de talones", anchor:"hip", work:"legs", gear:"neck",
+    footFlat:true,
+    a:po({ hy:84, lt:-4, ls:-3, rt:4, rs:3, lu:-120, ll:74, ru:-116, rl:78 }),
+    b:po({ hy:98, lt:-4, ls:-3, rt:4, rs:3, lu:-120, ll:74, ru:-116, rl:78 }) },
 
   /* ── core y otros ───────────────────────────────────────────────────── */
-  "crunch":      { label:"Crunch", anchor:"hip", work:"torso", gear:"none", prop:"floor",
-    a:[62, 116,  86, 138, 206, 74, 142], b:[92, 112,  84, 138, 206, 74, 142] },
-  "plancha":     { label:"Plancha", anchor:"hand", ax:52, ay:GROUND, work:"torso", gear:"none",
-    prop:"floor", a:[100, 168, 190, 284, 276, 86, 122], b:[106, 168, 190, 284, 276, 86, 130] },
-  "elev-piernas":{ label:"Elevación de piernas", anchor:"hand", ax:96, ay:26, work:"legs",
-    gear:"none", prop:"bar", a:[2, 6, 2, 96, 176, 96, 96], b:[2, 6, 2, 182, 178, 96, 96] },
-  "giro":        { label:"Giro de torso", anchor:"hip", work:"torso", gear:"dumbbell",
-    prop:"floor", a:[52, 118,  92, 130, 208, 76, 132, 1, -46],
-                  b:[52, 118,  92, 130, 208, 76, 132, 1,  46] },
-  "curl":        { label:"Curl de bíceps", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2, 172,  92, 180, 180, 96, 96], b:[2, 176, 178, 180, 180, 96, 96] },
-  "ext-triceps": { label:"Extensión de tríceps", anchor:"foot", work:"arms", gear:"dumbbell",
-    a:[2, 174, 178, 180, 180, 96, 96], b:[2, 174, 104, 180, 180, 96, 96] },
-  "carrera":     { label:"Carrera", anchor:"foot", work:"legs", gear:"none", alt:true,
-    a:[12, 148, 116, 152, 192, 96, 92], b:[12, 214, 250, 206, 158, 96, 92] },
-  "estiramiento":{ label:"Estiramiento", anchor:"foot", work:"legs", gear:"none",
-    a:[3, 178, 180, 180, 180, 96, 96], b:[76, 176, 178, 178, 182, 96, 96] }
+  "crunch": { label:"Crunch", anchor:"hip", work:"torso", gear:"none", prop:"floor",
+    footFlat:true,
+    a:po({ to:-62, hx:92, hy:158, lt:130, ls:20, rt:134, rs:24,
+           lu:108, ll:112, ru:112, rl:116 }),
+    b:po({ to:-88, hx:92, hy:158, lt:130, ls:20, rt:134, rs:24,
+           lu:108, ll:112, ru:112, rl:116 }) },
+
+  "plancha": { label:"Plancha", anchor:"hand", ax:150, ay:GROUND, work:"torso",
+    gear:"none", prop:"floor",
+    a:po({ to:76, hd:6, lt:-86, ls:-86, rt:-88, rs:-88,
+           lu:-5, ll:85, ru:-3, rl:87 }),
+    b:po({ to:79, hd:4, lt:-86, ls:-86, rt:-88, rs:-88,
+           lu:-5, ll:85, ru:-3, rl:87 }) },
+
+  "elev-piernas": { label:"Elevación de piernas", anchor:"hand", ax:96, ay:26,
+    work:"legs", gear:"none", prop:"bar",
+    a:po({ to:-2, lt:88, ls:86, rt:92, rs:90, lu:178, ll:180, ru:182, rl:180 }),
+    b:po({ to:-2, lt:-2, ls:0, rt:2, rs:0, lu:178, ll:180, ru:182, rl:180 }) },
+
+  "giro": { label:"Giro de torso", anchor:"hip", work:"torso", gear:"dumbbell",
+    prop:"floor", footFlat:true,
+    a:po({ to:-34, hx:84, hy:156, lt:128, ls:22, rt:132, rs:26,
+           lu:75, ll:78, ru:79, rl:82, tw:-46 }),
+    b:po({ to:-34, hx:84, hy:156, lt:128, ls:22, rt:132, rs:26,
+           lu:75, ll:78, ru:79, rl:82, tw:46 }) },
+
+  "curl": { label:"Curl de bíceps", anchor:"foot", work:"arms", gear:"dumbbell",
+    a:po({ lu:4, ll:100, ru:6, rl:104 }),
+    b:po({ lu:-2, ll:0, ru:2, rl:0 }) },
+
+  "ext-triceps": { label:"Extensión de tríceps", anchor:"foot", work:"arms",
+    gear:"dumbbell",
+    a:po({ lu:176, ll:178, ru:180, rl:182 }),
+    b:po({ lu:176, ll:250, ru:180, rl:254 }) },
+
+  "carrera": { label:"Carrera", anchor:"foot", work:"legs", gear:"none",
+    a:po({ to:12, rt:36, rs:-24, lt:-30, ls:-72,
+           ru:-36, rl:-78, lu:48, ll:96 }),
+    b:po({ to:12, lt:36, ls:-24, rt:-30, rs:-72,
+           lu:-36, ll:-78, ru:48, rl:96 }) },
+
+  "estiramiento": { label:"Estiramiento", anchor:"foot", work:"legs", gear:"none",
+    a:po({ to:3, lt:-4, ls:-3, rt:4, rs:3, lu:176, ll:178, ru:180, rl:182 }),
+    b:po({ to:80, hd:-30, lt:-4, ls:-3, rt:4, rs:3,
+           lu:-2, ll:0, ru:2, rl:0 }) }
 };
 
 /* arquetipo por patrón, cuando el nombre no dice nada más concreto */
@@ -2962,67 +3402,72 @@ function tempoOf(x){
   return x.p === 8 ? "continuo" : "sostener";
 }
 
+/* ── interpolación de poses ───────────────────────────────────────────── */
+const DOF = ["to","hd","lu","ll","ru","rl","lt","ls","rt","rs","hx","hy","ts","tw"];
+function mixPose(def, u){
+  const p = {};
+  for(const k of DOF) p[k] = def.a[k] + (def.b[k] - def.a[k]) * u;
+  return p;
+}
+
 /* ── esqueleto tridimensional ─────────────────────────────────────────── */
-function skeleton(p, def, u){
+function skeleton(p, def){
   const rad = d => d*Math.PI/180;
-  const [to, ua, fa, th, sh, hx, hy] = p;
-  const tScale = p[7] ?? 1, twist = rad(p[8] ?? 0);
-  const hip = [hx, hy, 0];
-  const along = (o, ang, len) => [o[0] + len*Math.sin(rad(ang)), o[1] - len*Math.cos(rad(ang)), o[2]];
-  const neck = along(hip, to, SEG.torso*tScale);
-  const head = along(neck, to, SEG.head);
-  const spine = along(hip, to, SEG.torso*tScale*.86);
+  /* arriba: 0 = hacia arriba · abajo: 0 = hacia abajo. En lienzo +Y baja. */
+  const arriba = (o,a,l) => [o[0] + l*Math.sin(rad(a)), o[1] - l*Math.cos(rad(a)), o[2]];
+  const abajo  = (o,a,l) => [o[0] + l*Math.sin(rad(a)), o[1] + l*Math.cos(rad(a)), o[2]];
+
+  const hip   = [p.hx, p.hy, 0];
+  const neck  = arriba(hip, p.to, SEG.torso*p.ts);
+  const head  = arriba(neck, p.to + p.hd, SEG.head);
+  const spine = arriba(hip, p.to, SEG.torso*p.ts*.86);
+  const tw    = rad(p.tw);
 
   const limbs = [];
-  for(const s of [1,-1]){
-    /* en gestos alternos el lado opuesto va medio ciclo por detrás */
-    const q = (def.alt && s === -1) ? mixPose(def, 1-u) : p;
-    const [qto, qua, qfa, qth, qsh] = q;
-    const sp = along(hip, qto, SEG.torso*(q[7] ?? 1)*.86);
+  /* s = +1 lado derecho (el que mira al espectador en vista de perfil) */
+  for(const L of [{ s:1, u:p.ru, f:p.rl, t:p.rt, k:p.rs },
+                  { s:-1, u:p.lu, f:p.ll, t:p.lt, k:p.ls }]){
+    const half = L.s*SEG.shw/2;
     /* el giro axial mueve el hombro alrededor del eje del tronco */
-    const tw = rad(q[8] ?? 0), half = s*SEG.shw/2;
-    const sho = [sp[0] + half*Math.sin(tw), sp[1], half*Math.cos(tw)];
+    const sho = [spine[0] + half*Math.sin(tw), spine[1], half*Math.cos(tw)];
     let elbow, hand;
     if(def.plane === "front"){
       /* el brazo abre hacia el costado: rota en el plano frontal */
-      elbow = [sho[0], sho[1] - SEG.uarm*Math.cos(rad(qua)), sho[2] + s*SEG.uarm*Math.sin(rad(qua))];
-      hand  = [elbow[0], elbow[1] - SEG.farm*Math.cos(rad(qfa)), elbow[2] + s*SEG.farm*Math.sin(rad(qfa))];
+      elbow = [sho[0], sho[1] + SEG.uarm*Math.cos(rad(L.u)), sho[2] + L.s*SEG.uarm*Math.sin(rad(L.u))];
+      hand  = [elbow[0], elbow[1] + SEG.farm*Math.cos(rad(L.f)), elbow[2] + L.s*SEG.farm*Math.sin(rad(L.f))];
     }else{
-      elbow = along([sho[0], sho[1], sho[2]], qua, SEG.uarm);
-      hand  = along(elbow, qfa, SEG.farm);
+      elbow = abajo(sho, L.u, SEG.uarm);
+      hand  = abajo(elbow, L.f, SEG.farm);
     }
-    const hp = [hip[0], hip[1], s*SEG.hpw/2];
-    const knee  = along(hp, qth, SEG.thigh);
-    const ankle = along(knee, qsh, SEG.shin);
-    /* Con la pierna hacia abajo el pie descansa plano. En una figura tumbada
-       apunta en sentido contrario a la cabeza; de pie, hacia delante.
-       En prono o en prensa sigue la línea de la espinilla. */
-    const plano = qsh > 150 && qsh < 235;
-    const haciaAtras = def.anchor === "hip" && ankle[0] < hip[0];
-    const toeAng = plano ? (haciaAtras ? 264 : 96) : qsh - 78;
-    const toe   = along(ankle, toeAng, SEG.foot);
-    limbs.push({ s, sho, elbow, hand, hp, knee, ankle, toe });
+    const hp    = [hip[0], hip[1], L.s*SEG.hpw/2];
+    const knee  = abajo(hp, L.t, SEG.thigh);
+    const ankle = abajo(knee, L.k, SEG.shin);
+    /* el pie descansa plano cuando el apoyo es el suelo; si no, sigue la
+       línea de la espinilla (puntas metidas en plancha, punta estirada
+       en prensa o tumbado). */
+    const flat = def.anchor === "foot" || def.footFlat;
+    const toe  = abajo(ankle, flat ? 90 : L.k + 78, SEG.foot);
+    limbs.push({ s:L.s, sho, elbow, hand, hp, knee, ankle, toe });
   }
   const sk = { hip, neck, head, spine, limbs };
 
   /* el apoyo no se mueve: el resto del cuerpo se desplaza hacia él */
   let dx = 0, dy = 0;
   if(def.anchor === "foot"){
-    const low = Math.max(limbs[0].ankle[1], limbs[1].ankle[1]);
-    dx = 96 - (limbs[0].ankle[0] + limbs[1].ankle[0])/2;
+    const low = Math.max(limbs[0].toe[1], limbs[1].toe[1]);
+    dx = (def.fx ?? 96) - (limbs[0].ankle[0] + limbs[1].ankle[0])/2;
     dy = GROUND - low;
   }else if(def.anchor === "hand"){
     dx = (def.ax ?? 96) - limbs[0].hand[0];
     dy = (def.ay ?? 26) - limbs[0].hand[1];
   }
   if(dx || dy){
-    const mv = p => { p[0] += dx; p[1] += dy; };
+    const mv = q => { q[0] += dx; q[1] += dy; };
     [hip, neck, head, spine].forEach(mv);
     limbs.forEach(l => [l.sho,l.elbow,l.hand,l.hp,l.knee,l.ankle,l.toe].forEach(mv));
   }
   return sk;
 }
-function mixPose(def, u){ return def.a.map((v,i)=> v + (def.b[i]-v)*u); }
 
 function createExec(x, mount){
   const info = archOf(x), def = ARCH[info.key], tempo = tempoOf(x);
@@ -3120,7 +3565,7 @@ function createExec(x, mount){
 
   function paint(u){
     if(!W && !size()) return;
-    const sk = skeleton(mixPose(def, u), def, u);
+    const sk = skeleton(mixPose(def, u), def);
     ctx.clearRect(0,0,W,H);
     drawProp();
     const work = COL.fam || COL.ink2;
@@ -3139,10 +3584,16 @@ function createExec(x, mount){
 
     if(def.gear === "bar" || def.gear === "neck"){
       const p = def.gear === "neck" ? [sk.neck[0], sk.neck[1], 0] : null;
-      const h1 = def.gear === "neck" ? [p[0], p[1], -52] : [sk.limbs[0].hand[0], sk.limbs[0].hand[1], 52];
-      const h2 = def.gear === "neck" ? [p[0], p[1],  52] : [sk.limbs[1].hand[0], sk.limbs[1].hand[1], -52];
+      const mx = p ? p[0] : (sk.limbs[0].hand[0] + sk.limbs[1].hand[0])/2;
+      const my = p ? p[1] : (sk.limbs[0].hand[1] + sk.limbs[1].hand[1])/2;
+      const h1 = [mx, my, -52], h2 = [mx, my, 52];
       line([h1, h2], COL.ink3, 4, .95);
       dot(h1, 7, work, .95); dot(h2, 7, work, .95);
+    }else if(def.gear === "hip"){
+      /* en el empuje de cadera la barra descansa sobre la pelvis, no en las manos */
+      line([[sk.hip[0], sk.hip[1]-6, -52], [sk.hip[0], sk.hip[1]-6, 52]], COL.ink3, 4, .95);
+      dot([sk.hip[0], sk.hip[1]-6, -52], 7, work, .95);
+      dot([sk.hip[0], sk.hip[1]-6,  52], 7, work, .95);
     }else if(def.gear === "dumbbell"){
       sk.limbs.forEach((l,i)=>{
         line([[l.hand[0], l.hand[1], l.hand[2]-9], [l.hand[0], l.hand[1], l.hand[2]+9]], work, 7, i ? .34 : .95);
@@ -3879,12 +4330,12 @@ function initSEO(){
     document.head.appendChild(m);
   };
   meta("name", "description", DESC);
-  meta("property", "og:title", "Atlas Calibre");
+  meta("property", "og:title", "Brújula · tu norte en el gimnasio");
   meta("property", "og:description", DESC);
   meta("property", "og:type", "website");
   meta("property", "og:locale", "es_CO");
   meta("name", "twitter:card", "summary_large_image");
-  meta("name", "twitter:title", "Atlas Calibre");
+  meta("name", "twitter:title", "Brújula · tu norte en el gimnasio");
   meta("name", "twitter:description", DESC);
 
   const base = location.origin + location.pathname;
@@ -3896,14 +4347,14 @@ function initSEO(){
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": base + "#sitio", "name": "Atlas Calibre",
+      { "@type": "WebSite", "@id": base + "#sitio", "name": "Brújula · tu norte en el gimnasio",
         "inLanguage": "es", "description": DESC,
         "potentialAction": {
           "@type": "SearchAction",
           "target": { "@type": "EntryPoint", "urlTemplate": base + "#atlas?q={search_term_string}" },
           "query-input": "required name=search_term_string" } },
       { "@type": "WebPage", "@id": base + "#pagina", "isPartOf": { "@id": base + "#sitio" },
-        "name": "Atlas Calibre", "description": DESC, "inLanguage": "es",
+        "name": "Brújula · tu norte en el gimnasio", "description": DESC, "inLanguage": "es",
         "primaryImageOfPage": undefined,
         "hasPart": SECCIONES.map(([n, id])=> ({
           "@type": "WebPageElement", "name": n, "url": base + "#" + id })) },
@@ -4113,6 +4564,579 @@ function initPerfil(){
   let guardado = false;
   try{ guardado = !!localStorage.getItem(KEY); }catch(e){}
   if(guardado) pintar(true);
+}
+
+/* ═══════════════════════ ALIMENTACIÓN ═══════════════════════════════════
+   Orientación, no prescripción. El módulo arma un día de comidas con
+   recetas ya escritas, respetando lo que la persona no quiere comer y
+   favoreciendo lo que sí. Nunca inventa cantidades fuera de las recetas
+   ni promete resultados: el aviso de revisión profesional es parte del
+   diseño, no una nota al pie.                                            */
+
+const NUT = {
+"familias": [
+  ["carne",   "Carne de res"],
+  ["pollo",   "Pollo y pavo"],
+  ["cerdo",   "Cerdo"],
+  ["pescado", "Pescado y mariscos"],
+  ["huevo",   "Huevo"],
+  ["lacteo",  "Lácteos"],
+  ["legumbre","Legumbres"],
+  ["gluten",  "Trigo y avena"],
+  ["maiz",    "Maíz"],
+  ["arroz",   "Arroz"],
+  ["tuberculo","Papa, yuca y plátano"],
+  ["nuez",    "Frutos secos"],
+  ["picante", "Picante"],
+  ["fruta",   "Fruta"],
+  ["verdura", "Verduras"],
+  ["soya",    "Soya y tofu"]
+],
+"recetas": [
+  {"i":1,"n":"Huevos pericos con arepa","t":"desayuno","k":430,"p":23,"c":44,"g":18,"m":10,
+   "ing":["2 huevos","1 tomate","¼ cebolla","1 arepa de maíz","30 g queso campesino"],
+   "e":["huevo","lacteo","maiz","verdura"],"g2":["vegetariano","economico","rapido"]},
+  {"i":2,"n":"Avena cocida con banano y maní","t":"desayuno","k":480,"p":17,"c":68,"g":15,"m":8,
+   "ing":["60 g avena","250 ml leche","1 banano","15 g maní"],
+   "e":["gluten","lacteo","fruta","nuez"],"g2":["vegetariano","economico"]},
+  {"i":3,"n":"Changua con pan integral","t":"desayuno","k":360,"p":20,"c":38,"g":13,"m":15,
+   "ing":["2 huevos","250 ml leche","cebolla larga","cilantro","2 rebanadas pan integral"],
+   "e":["huevo","lacteo","gluten","verdura"],"g2":["vegetariano","economico"]},
+  {"i":4,"n":"Yogur griego con fruta y granola","t":"desayuno","k":390,"p":24,"c":48,"g":11,"m":4,
+   "ing":["200 g yogur griego","1 taza fresas","40 g granola"],
+   "e":["lacteo","fruta","gluten","nuez"],"g2":["vegetariano","rapido"]},
+  {"i":5,"n":"Caldo de costilla con papa","t":"desayuno","k":420,"p":28,"c":34,"g":18,"m":35,
+   "ing":["150 g costilla de res","1 papa","cilantro","cebolla"],
+   "e":["carne","tuberculo","verdura"],"g2":["economico"]},
+  {"i":6,"n":"Tortilla de claras con espinaca","t":"desayuno","k":280,"p":30,"c":12,"g":12,"m":10,
+   "ing":["5 claras","1 huevo entero","2 tazas espinaca","20 g queso"],
+   "e":["huevo","lacteo","verdura"],"g2":["vegetariano","alto-proteina","rapido"]},
+  {"i":7,"n":"Batido de proteína con avena y cacao","t":"desayuno","k":410,"p":35,"c":48,"g":8,"m":3,
+   "ing":["1 scoop proteína","40 g avena","250 ml leche","1 cda cacao"],
+   "e":["lacteo","gluten"],"g2":["alto-proteina","rapido"]},
+  {"i":8,"n":"Calentado paisa ligero","t":"desayuno","k":520,"p":26,"c":62,"g":18,"m":15,
+   "ing":["1 taza arroz del día anterior","½ taza fríjol","1 huevo","hogao"],
+   "e":["arroz","legumbre","huevo","verdura"],"g2":["economico"]},
+
+  {"i":20,"n":"Pechuga a la plancha con arroz y ensalada","t":"almuerzo","k":610,"p":48,"c":62,"g":16,"m":25,
+   "ing":["180 g pechuga","1 taza arroz","ensalada mixta","1 cda aceite de oliva"],
+   "e":["pollo","arroz","verdura"],"g2":["alto-proteina","economico"]},
+  {"i":21,"n":"Bandeja ligera: fríjol, arroz y carne molida","t":"almuerzo","k":720,"p":42,"c":78,"g":24,"m":35,
+   "ing":["150 g carne molida","1 taza fríjol","1 taza arroz","tajada de plátano"],
+   "e":["carne","legumbre","arroz","tuberculo"],"g2":["economico"]},
+  {"i":22,"n":"Sudado de pollo con papa y yuca","t":"almuerzo","k":650,"p":44,"c":68,"g":20,"m":40,
+   "ing":["180 g pollo","1 papa","100 g yuca","hogao","arveja"],
+   "e":["pollo","tuberculo","legumbre","verdura"],"g2":["economico"]},
+  {"i":23,"n":"Tilapia al horno con quinua y brócoli","t":"almuerzo","k":540,"p":45,"c":48,"g":17,"m":30,
+   "ing":["200 g tilapia","1 taza quinua","2 tazas brócoli","limón"],
+   "e":["pescado","verdura"],"g2":["alto-proteina","sin-gluten"]},
+  {"i":24,"n":"Lentejas guisadas con arroz","t":"almuerzo","k":580,"p":26,"c":92,"g":11,"m":35,
+   "ing":["1 taza lentejas","1 taza arroz","zanahoria","hogao"],
+   "e":["legumbre","arroz","verdura"],"g2":["vegetariano","vegano","economico"]},
+  {"i":25,"n":"Ajiaco santafereño","t":"almuerzo","k":600,"p":38,"c":62,"g":20,"m":50,
+   "ing":["150 g pollo","3 tipos de papa","mazorca","guascas","crema y alcaparras"],
+   "e":["pollo","tuberculo","maiz","lacteo"],"g2":[]},
+  {"i":26,"n":"Bowl de atún con arroz integral y aguacate","t":"almuerzo","k":590,"p":40,"c":58,"g":20,"m":12,
+   "ing":["1 lata atún en agua","1 taza arroz integral","½ aguacate","tomate","cebolla"],
+   "e":["pescado","arroz","verdura"],"g2":["rapido","alto-proteina"]},
+  {"i":27,"n":"Lomo de cerdo con puré y ensalada","t":"almuerzo","k":640,"p":46,"c":52,"g":26,"m":35,
+   "ing":["180 g lomo de cerdo","1 taza puré de papa","ensalada verde"],
+   "e":["cerdo","tuberculo","lacteo","verdura"],"g2":["alto-proteina"]},
+  {"i":28,"n":"Pasta integral con pollo y champiñones","t":"almuerzo","k":680,"p":44,"c":82,"g":18,"m":25,
+   "ing":["100 g pasta integral","150 g pollo","champiñones","salsa de tomate"],
+   "e":["gluten","pollo","verdura"],"g2":["alto-proteina"]},
+  {"i":29,"n":"Garbanzos al curry con arroz","t":"almuerzo","k":610,"p":24,"c":96,"g":14,"m":30,
+   "ing":["1 taza garbanzos","1 taza arroz","leche de coco","curry","espinaca"],
+   "e":["legumbre","arroz","verdura","picante"],"g2":["vegetariano","vegano"]},
+  {"i":30,"n":"Carne asada con yuca y ensalada de repollo","t":"almuerzo","k":660,"p":48,"c":54,"g":26,"m":30,
+   "ing":["180 g punta de anca","150 g yuca","repollo","zanahoria"],
+   "e":["carne","tuberculo","verdura"],"g2":["alto-proteina"]},
+  {"i":31,"n":"Tofu salteado con verduras y arroz","t":"almuerzo","k":520,"p":28,"c":62,"g":18,"m":20,
+   "ing":["200 g tofu firme","1 taza arroz","pimentón","brócoli","salsa de soya"],
+   "e":["soya","arroz","verdura"],"g2":["vegetariano","vegano"]},
+
+  {"i":50,"n":"Pechuga con ensalada grande y aguacate","t":"cena","k":430,"p":42,"c":18,"g":22,"m":20,
+   "ing":["160 g pechuga","ensalada mixta","½ aguacate","aceite de oliva"],
+   "e":["pollo","verdura"],"g2":["alto-proteina","sin-gluten"]},
+  {"i":51,"n":"Crema de ahuyama con pollo desmechado","t":"cena","k":390,"p":32,"c":36,"g":12,"m":30,
+   "ing":["2 tazas ahuyama","120 g pollo desmechado","cebolla","caldo"],
+   "e":["pollo","verdura"],"g2":["sin-gluten"]},
+  {"i":52,"n":"Omelette de verduras con queso","t":"cena","k":350,"p":26,"c":14,"g":22,"m":12,
+   "ing":["3 huevos","pimentón","cebolla","espinaca","30 g queso"],
+   "e":["huevo","lacteo","verdura"],"g2":["vegetariano","rapido"]},
+  {"i":53,"n":"Salmón al horno con espárragos","t":"cena","k":470,"p":40,"c":12,"g":30,"m":25,
+   "ing":["180 g salmón","espárragos","limón","aceite de oliva"],
+   "e":["pescado","verdura"],"g2":["alto-proteina","sin-gluten"]},
+  {"i":54,"n":"Sopa de verduras con lentejas","t":"cena","k":340,"p":18,"c":52,"g":6,"m":35,
+   "ing":["½ taza lentejas","zanahoria","apio","calabacín","caldo de verduras"],
+   "e":["legumbre","verdura"],"g2":["vegetariano","vegano","economico"]},
+  {"i":55,"n":"Wrap integral de pollo y vegetales","t":"cena","k":450,"p":35,"c":44,"g":14,"m":10,
+   "ing":["1 tortilla integral","140 g pollo","lechuga","tomate","yogur natural"],
+   "e":["gluten","pollo","lacteo","verdura"],"g2":["rapido"]},
+  {"i":56,"n":"Arepa rellena de queso y huevo","t":"cena","k":420,"p":22,"c":46,"g":17,"m":15,
+   "ing":["1 arepa de maíz","2 huevos","40 g queso","tomate"],
+   "e":["maiz","huevo","lacteo","verdura"],"g2":["vegetariano","economico","rapido"]},
+  {"i":57,"n":"Ensalada de atún con garbanzos","t":"cena","k":410,"p":34,"c":38,"g":13,"m":8,
+   "ing":["1 lata atún","½ taza garbanzos","lechuga","tomate","cebolla morada"],
+   "e":["pescado","legumbre","verdura"],"g2":["rapido","alto-proteina"]},
+  {"i":58,"n":"Tortilla de papa con ensalada","t":"cena","k":440,"p":20,"c":46,"g":20,"m":25,
+   "ing":["2 papas","3 huevos","cebolla","ensalada verde"],
+   "e":["tuberculo","huevo","verdura"],"g2":["vegetariano","economico"]},
+  {"i":59,"n":"Bowl de quinua, fríjol negro y aguacate","t":"cena","k":480,"p":20,"c":64,"g":17,"m":20,
+   "ing":["1 taza quinua","½ taza fríjol negro","½ aguacate","maíz tierno","cilantro"],
+   "e":["legumbre","maiz","verdura"],"g2":["vegetariano","vegano","sin-gluten"]},
+
+  {"i":80,"n":"Banano con maní","t":"snack","k":230,"p":7,"c":30,"g":10,"m":1,
+   "ing":["1 banano","20 g maní"],"e":["fruta","nuez"],"g2":["vegetariano","vegano","rapido","economico"]},
+  {"i":81,"n":"Yogur con almendras","t":"snack","k":210,"p":14,"c":18,"g":9,"m":1,
+   "ing":["150 g yogur natural","15 g almendras"],"e":["lacteo","nuez"],"g2":["vegetariano","rapido"]},
+  {"i":82,"n":"Huevos cocidos con sal y limón","t":"snack","k":160,"p":13,"c":2,"g":11,"m":10,
+   "ing":["2 huevos cocidos"],"e":["huevo"],"g2":["vegetariano","economico","alto-proteina"]},
+  {"i":83,"n":"Batido de proteína con agua","t":"snack","k":130,"p":25,"c":4,"g":2,"m":1,
+   "ing":["1 scoop proteína","300 ml agua"],"e":[],"g2":["alto-proteina","rapido","sin-gluten"]},
+  {"i":84,"n":"Mandarinas y almendras","t":"snack","k":190,"p":5,"c":26,"g":9,"m":1,
+   "ing":["2 mandarinas","15 g almendras"],"e":["fruta","nuez"],"g2":["vegetariano","vegano","rapido"]},
+  {"i":85,"n":"Queso campesino con tomate","t":"snack","k":180,"p":15,"c":6,"g":11,"m":3,
+   "ing":["80 g queso campesino","1 tomate"],"e":["lacteo","verdura"],"g2":["vegetariano","sin-gluten"]},
+  {"i":86,"n":"Tostadas integrales con aguacate","t":"snack","k":240,"p":7,"c":28,"g":12,"m":5,
+   "ing":["2 tostadas integrales","½ aguacate","limón"],"e":["gluten","verdura"],"g2":["vegetariano","vegano","rapido"]},
+  {"i":87,"n":"Arepa pequeña con queso","t":"snack","k":220,"p":10,"c":28,"g":8,"m":8,
+   "ing":["1 arepa pequeña","30 g queso"],"e":["maiz","lacteo"],"g2":["vegetariano","economico"]}
+]
+}
+;
+const NFAM = NUT.familias, REC = NUT.recetas;
+
+const NKEY = "brujula.nutricion.v1";
+const FACTOR = { bajar:26, mantener:31, subir:36 };
+const OBJ_TXT = {
+  bajar:   "perder grasa manteniendo músculo",
+  mantener:"mantener el peso y rendir mejor",
+  subir:   "ganar masa muscular"
+};
+const DIETAS = [
+  ["vegetariano", "Vegetariano"],
+  ["vegano",      "Vegano"],
+  ["sin-lactosa", "Sin lactosa"],
+  ["sin-gluten",  "Sin gluten"]
+];
+const TIPOS = [["desayuno","Desayuno"],["almuerzo","Almuerzo"],
+               ["cena","Cena"],["snack","Snack"]];
+
+let nut = { obj:"mantener", peso:70, comidas:3, dieta:[], gusta:[], nogusta:[], plan:null };
+let semilla = 1;
+
+function nutCargar(){
+  try{
+    const g = JSON.parse(localStorage.getItem(NKEY) || "null");
+    if(g && typeof g === "object") nut = Object.assign(nut, g);
+  }catch(e){}
+}
+function nutGuardar(){
+  try{ localStorage.setItem(NKEY, JSON.stringify(nut)); }catch(e){}
+}
+
+/* objetivos del día a partir del peso. Rangos de consenso, redondeados:
+   no son una pauta individual y así se dice en pantalla. */
+function nutObjetivos(){
+  const kcal = Math.round(nut.peso * FACTOR[nut.obj] / 10) * 10;
+  const prot = Math.round(nut.peso * 1.8);
+  return { kcal, prot };
+}
+
+/* ── elegibilidad ─────────────────────────────────────────────────────── */
+function nutSirve(r){
+  if(nut.nogusta.some(f => r.e.indexOf(f) >= 0)) return false;
+  for(const d of nut.dieta){
+    if(d === "vegetariano" && r.g2.indexOf("vegetariano") < 0 && r.g2.indexOf("vegano") < 0) return false;
+    if(d === "vegano"      && r.g2.indexOf("vegano") < 0) return false;
+    if(d === "sin-lactosa" && r.e.indexOf("lacteo") >= 0) return false;
+    if(d === "sin-gluten"  && r.e.indexOf("gluten") >= 0) return false;
+  }
+  return true;
+}
+function nutAfinidad(r){
+  return r.e.reduce((s,f) => s + (nut.gusta.indexOf(f) >= 0 ? 1 : 0), 0);
+}
+
+/* azar con semilla: "otra combinación" da siempre la misma secuencia,
+   así que el plan se puede reproducir y contar en la sustentación */
+function rndN(){
+  semilla = (semilla*1103515245 + 12345) & 0x7fffffff;
+  return semilla / 0x7fffffff;
+}
+
+function nutArmar(){
+  const objetivos = nutObjetivos();
+  const porTipo = {};
+  for(const [t] of TIPOS){
+    porTipo[t] = REC.filter(r => r.t === t && nutSirve(r))
+                    .sort((a,b) => nutAfinidad(b) - nutAfinidad(a));
+  }
+  const faltan = TIPOS.filter(([t]) => t !== "snack" && !porTipo[t].length).map(([,n]) => n);
+  if(faltan.length) return { error:faltan };
+
+  const nSnack = Math.max(0, Math.min(2, nut.comidas - 3));
+  if(nSnack && !porTipo.snack.length) return { error:["Snack"] };
+
+  /* se prueban combinaciones y gana la que más se acerca a las calorías
+     del día sin quedarse corta de proteína */
+  const toma = (lista, n) => {
+    const pool = lista.slice(0, Math.max(n + 3, Math.ceil(lista.length*0.7)));
+    const out = [];
+    while(out.length < n && pool.length){
+      out.push(pool.splice(Math.floor(rndN()*pool.length), 1)[0]);
+    }
+    return out;
+  };
+  /* las recetas están escritas para una porción normal. Tres comidas de
+     tamaño normal no llegan a 2.000 kcal, así que el plan ajusta la porción
+     entera del día igual que haría cualquier pauta real, en vez de fingir
+     que las cuentas cuadran solas. */
+  const factorDe = k => Math.max(0.75, Math.min(1.75,
+                        Math.round(objetivos.kcal / k * 10) / 10));
+  let mejor = null;
+  for(let intento = 0; intento < 140; intento++){
+    const comidas = [ toma(porTipo.desayuno,1)[0], toma(porTipo.almuerzo,1)[0],
+                      toma(porTipo.cena,1)[0] ].concat(toma(porTipo.snack, nSnack));
+    if(comidas.some(c => !c)) continue;
+    const k0 = comidas.reduce((s,c) => s + c.k, 0);
+    const f  = factorDe(k0);
+    const k  = k0 * f, pr = comidas.reduce((s,c) => s + c.p, 0) * f;
+    const coste = Math.abs(k - objetivos.kcal)
+                + Math.max(0, objetivos.prot - pr) * 6
+                - comidas.reduce((s,c) => s + nutAfinidad(c), 0) * 12;
+    if(!mejor || coste < mejor.coste) mejor = { comidas, f, coste };
+  }
+  if(!mejor) return { error:["una combinación completa"] };
+  const f = mejor.f;
+  mejor.comidas.sort((a,b) => "desayuno almuerzo cena snack".indexOf(a.t)
+                            - "desayuno almuerzo cena snack".indexOf(b.t));
+  const suma = campo => Math.round(mejor.comidas.reduce((s,c) => s + c[campo], 0) * f);
+  return {
+    comidas: mejor.comidas.map(c => c.i), factor: f,
+    kcal: suma("k"), prot: suma("p"), carb: suma("c"), gras: suma("g"),
+    min:  mejor.comidas.reduce((s,c) => s + c.m, 0)
+  };
+}
+
+/* ── pintado ──────────────────────────────────────────────────────────── */
+function nutPintar(){
+  const salida = $("#nu-salida");
+  if(!salida) return;
+  const objetivos = nutObjetivos();
+  const meta = $("#nu-meta");
+  if(meta){
+    meta.innerHTML = `Para <b>${nut.peso} kg</b> y ${OBJ_TXT[nut.obj]}, el día ronda
+      <b>${objetivos.kcal} kcal</b> y <b>${objetivos.prot} g</b> de proteína.`;
+  }
+  const p = nut.plan;
+  if(!p){ salida.hidden = true; return; }
+  salida.hidden = false;
+
+  if(p.error){
+    salida.innerHTML = `<p class="nu-vacio">No queda ninguna receta de
+      <b>${p.error.join(", ").toLowerCase()}</b> con lo que has descartado.
+      Quita alguna restricción y vuelve a intentarlo.</p>`;
+    return;
+  }
+  const recetas = p.comidas.map(i => REC.find(r => r.i === i)).filter(Boolean);
+  const nombreTipo = t => (TIPOS.find(x => x[0] === t) || [,t])[1];
+  const dk = p.kcal - objetivos.kcal;
+  const signo = dk > 0 ? "+" : "";
+
+  salida.innerHTML = `
+    <div class="nu-res">
+      <div class="nu-tot">
+        <span><b>${p.kcal}</b> kcal <i>${signo}${dk} frente al objetivo</i></span>
+        <span><b>${p.prot}</b> g proteína</span>
+        <span><b>${p.carb}</b> g carbohidrato</span>
+        <span><b>${p.gras}</b> g grasa</span>
+        <span><b>${p.min}</b> min de cocina</span>
+      </div>
+      ${p.factor === 1 ? "" : `<p class="nu-porcion">Porciones al
+        <b>${Math.round(p.factor*100)} %</b> de lo que dice cada receta, para que el
+        día cuadre con tu objetivo.</p>`}
+      <div class="nu-barra" role="img"
+           aria-label="Reparto: ${p.prot} g de proteína, ${p.carb} g de carbohidrato, ${p.gras} g de grasa">
+        ${[["p",p.prot*4],["c",p.carb*4],["g",p.gras*9]].map(([k,v]) =>
+          `<i data-m="${k}" style="flex:${v}"></i>`).join("")}
+      </div>
+    </div>
+    <ol class="nu-lista">
+      ${recetas.map(r => `
+        <li class="nu-card">
+          <span class="nu-tipo">${nombreTipo(r.t)}</span>
+          <h4>${r.n}</h4>
+          <p class="nu-mac"><b>${Math.round(r.k*p.factor)}</b> kcal ·
+            ${Math.round(r.p*p.factor)} P · ${Math.round(r.c*p.factor)} C ·
+            ${Math.round(r.g*p.factor)} G · ${r.m} min</p>
+          <ul class="nu-ing">${r.ing.map(x => `<li>${x}</li>`).join("")}</ul>
+        </li>`).join("")}
+    </ol>
+    <details class="nu-mercado">
+      <summary>Lista de mercado del día (${recetas.reduce((s,r) => s + r.ing.length, 0)} cosas)</summary>
+      <ul>${recetas.flatMap(r => r.ing).map(x => `<li>${x}</li>`).join("")}</ul>
+    </details>`;
+}
+
+function nutChips(){
+  const g = $("#nu-gustos"), d = $("#nu-dieta");
+  if(g) g.innerHTML = NFAM.map(([k,n]) => {
+    const est = nut.nogusta.indexOf(k) >= 0 ? "no" : nut.gusta.indexOf(k) >= 0 ? "si" : "";
+    const txt = est === "no" ? "No me gusta" : est === "si" ? "Me gusta" : "Sin preferencia";
+    return `<button type="button" class="nu-chip" data-fam="${k}" data-est="${est}"
+             aria-label="${n}: ${txt}. Pulsa para cambiar"><span>${n}</span></button>`;
+  }).join("");
+  if(d) d.innerHTML = DIETAS.map(([k,n]) =>
+    `<button type="button" class="chip" data-dieta="${k}"
+      aria-pressed="${nut.dieta.indexOf(k) >= 0}">${n}</button>`).join("");
+}
+
+function initNutricion(){
+  if(!$("#nutricion")) return;
+  nutCargar();
+
+  const segObj = $("#nu-obj"), segCom = $("#nu-comidas"), peso = $("#nu-peso");
+  if(segObj) segObj.innerHTML = [["bajar","Perder grasa"],["mantener","Mantener"],
+                                 ["subir","Ganar músculo"]].map(([k,n]) =>
+    `<button type="button" data-obj="${k}" aria-pressed="${nut.obj===k}">${n}</button>`).join("");
+  if(segCom) segCom.innerHTML = [3,4,5].map(n =>
+    `<button type="button" data-com="${n}" aria-pressed="${nut.comidas===n}">${n}</button>`).join("");
+  const pintaPeso = () => {
+    if(!peso) return;
+    peso.value = nut.peso;
+    const o = peso.parentNode.querySelector("output");
+    if(o) o.value = nut.peso + " kg";
+  };
+  pintaPeso();
+  nutChips();
+  nutPintar();
+
+  const sec = $("#nutricion");
+  sec.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+
+    if(b.dataset.obj){
+      nut.obj = b.dataset.obj;
+      $$("[data-obj]", sec).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    }else if(b.dataset.com){
+      nut.comidas = +b.dataset.com;
+      $$("[data-com]", sec).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    }else if(b.dataset.fam){
+      /* tres estados: sin preferencia → me gusta → no me gusta */
+      const k = b.dataset.fam, est = b.dataset.est;
+      nut.gusta = nut.gusta.filter(x => x !== k);
+      nut.nogusta = nut.nogusta.filter(x => x !== k);
+      if(est === "")        nut.gusta.push(k);
+      else if(est === "si") nut.nogusta.push(k);
+      nutChips();
+    }else if(b.dataset.dieta){
+      const k = b.dataset.dieta, i = nut.dieta.indexOf(k);
+      if(i >= 0) nut.dieta.splice(i,1); else nut.dieta.push(k);
+      nutChips();
+    }else if(b.id === "nu-armar" || b.id === "nu-otra"){
+      if(b.id === "nu-armar") semilla = Date.now() & 0x7fffffff;
+      nut.plan = nutArmar();
+      nutPintar();
+      if(b.id === "nu-armar") $("#nu-salida").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    }else if(b.id === "nu-borrar"){
+      nut = { obj:"mantener", peso:70, comidas:3, dieta:[], gusta:[], nogusta:[], plan:null };
+      try{ localStorage.removeItem(NKEY); }catch(e){}
+      initNutricion();
+      return;
+    }else return;
+    nutGuardar();
+  });
+
+  if(peso) peso.addEventListener("input", () => {
+    const v = Math.max(35, Math.min(200, +peso.value || 70));
+    nut.peso = v; nutPintar(); nutGuardar();
+  });
+}
+
+/* ═══════════════════ CUENTA · perfiles en el dispositivo ════════════════
+   El sitio no tiene servidor, así que tampoco tiene contraseñas: lo que hay
+   es varios perfiles guardados en este navegador, para que dos personas que
+   comparten un portátil no se pisen la rutina ni el plan de comidas.
+   Se dice tal cual en pantalla; llamarlo "iniciar sesión" sería mentir.
+
+   Al cambiar de perfil se guarda lo del perfil que sale y se carga lo del
+   que entra, y se recarga la página: así ningún módulo tiene que enterarse
+   de que los perfiles existen.                                            */
+
+const CKEY  = "brujula.cuenta.v1";
+const CDATO = ["calibre.sesion.v2", "calibre.sesion.v1", "calibre.perfil.v1",
+               "calibre.registro.v1", "brujula.nutricion.v1"];
+const CCOLOR = ["#4f8cff","#2f9e6d","#c4543f","#c99a2e","#8b5cff","#d2608f"];
+
+let cuenta = { activo:null, lista:[], bienvenida:false };
+
+function cuLeer(){
+  try{
+    const g = JSON.parse(localStorage.getItem(CKEY) || "null");
+    if(g && Array.isArray(g.lista)) cuenta = Object.assign(cuenta, g);
+  }catch(e){}
+}
+function cuEscribir(){
+  try{ localStorage.setItem(CKEY, JSON.stringify(cuenta)); }catch(e){}
+}
+const cuActivo = () => cuenta.lista.find(p => p.id === cuenta.activo) || null;
+
+/* el almacén de cada perfil vive aparte; las claves vivas son siempre las
+   del perfil activo, para no tocar el resto del código */
+const cuCaja = id => "brujula.caja." + id;
+function cuVolcar(id){
+  if(!id) return;
+  const caja = {};
+  for(const k of CDATO){
+    try{ const v = localStorage.getItem(k); if(v !== null) caja[k] = v; }catch(e){}
+  }
+  try{ localStorage.setItem(cuCaja(id), JSON.stringify(caja)); }catch(e){}
+}
+function cuCargar(id){
+  let caja = {};
+  try{ caja = JSON.parse(localStorage.getItem(cuCaja(id)) || "{}"); }catch(e){}
+  for(const k of CDATO){
+    try{ if(k in caja) localStorage.setItem(k, caja[k]); else localStorage.removeItem(k); }catch(e){}
+  }
+}
+function cuCambiar(id){
+  if(id === cuenta.activo) return;
+  cuVolcar(cuenta.activo);
+  cuenta.activo = id;
+  cuEscribir();
+  cuCargar(id);
+  location.reload();
+}
+function cuCrear(nombre){
+  const n = (nombre || "").trim().slice(0, 22) || "Invitado";
+  const id = "p" + Date.now().toString(36) + Math.floor(Math.random()*900+100);
+  cuVolcar(cuenta.activo);
+  cuenta.lista.push({ id, n, c: CCOLOR[cuenta.lista.length % CCOLOR.length] });
+  cuenta.activo = id;
+  cuEscribir();
+  cuCargar(id);           /* perfil nuevo: empieza en blanco */
+  return id;
+}
+function cuBorrar(id){
+  cuenta.lista = cuenta.lista.filter(p => p.id !== id);
+  try{ localStorage.removeItem(cuCaja(id)); }catch(e){}
+  if(cuenta.activo === id){
+    cuenta.activo = cuenta.lista.length ? cuenta.lista[0].id : null;
+    cuEscribir();
+    if(cuenta.activo) cuCargar(cuenta.activo); else CDATO.forEach(k => {
+      try{ localStorage.removeItem(k); }catch(e){}
+    });
+    location.reload();
+    return;
+  }
+  cuEscribir();
+  cuPintar();
+}
+
+const cuInicial = p => (p.n.trim()[0] || "?").toUpperCase();
+
+function cuPintar(){
+  const btn = $("#cu-btn"), panel = $("#cu-panel");
+  if(!btn) return;
+  const a = cuActivo();
+  btn.innerHTML = a
+    ? `<span class="cu-av" style="--c:${a.c}">${cuInicial(a)}</span>
+       <span class="cu-nom">${a.n}</span>`
+    : `<span class="cu-av cu-av-off">+</span><span class="cu-nom">Entrar</span>`;
+  btn.setAttribute("aria-label", a ? "Perfil de " + a.n + ". Cambiar de perfil" : "Crear un perfil");
+  if(!panel) return;
+  panel.innerHTML = `
+    <p class="cu-tit">Perfiles en este dispositivo</p>
+    <ul class="cu-lista">
+      ${cuenta.lista.map(p => `
+        <li>
+          <button type="button" class="cu-fila" data-ir="${p.id}"
+                  aria-current="${p.id === cuenta.activo}">
+            <span class="cu-av" style="--c:${p.c}">${cuInicial(p)}</span>
+            <span>${p.n}</span>
+          </button>
+          <button type="button" class="cu-x" data-quitar="${p.id}"
+                  aria-label="Borrar el perfil de ${p.n}">✕</button>
+        </li>`).join("") || `<li class="cu-nada">Todavía no hay ninguno.</li>`}
+    </ul>
+    <form class="cu-nuevo" id="cu-nuevo">
+      <label class="sr-only" for="cu-nombre">Nombre del perfil</label>
+      <input id="cu-nombre" type="text" maxlength="22" placeholder="Tu nombre"
+             autocomplete="given-name">
+      <button class="btn sm" type="submit">Crear</button>
+    </form>
+    <p class="cu-nota">Se guardan solo en este navegador. No hay contraseña ni
+      servidor, así que nadie más puede verlos — y si borras los datos del
+      navegador, se van con ellos.</p>`;
+}
+
+function cuAbrir(v){
+  const w = $("#cu-wrap"); if(!w) return;
+  const abierto = v === undefined ? !w.classList.contains("open") : v;
+  w.classList.toggle("open", abierto);
+  $("#cu-btn").setAttribute("aria-expanded", String(abierto));
+  if(abierto){ const i = $("#cu-nombre"); if(i && !cuenta.lista.length) i.focus(); }
+}
+
+/* ── bienvenida ───────────────────────────────────────────────────────── */
+function cuBienvenida(){
+  const ov = $("#bienvenida");
+  if(!ov) return;
+  const yaUsado = cuenta.bienvenida || cuenta.lista.length
+    || CDATO.some(k => { try{ return localStorage.getItem(k); }catch(e){ return false; } });
+  if(yaUsado) return;
+  ov.hidden = false;
+  document.documentElement.classList.add("sin-scroll");
+  const cerrar = destino => {
+    cuenta.bienvenida = true;
+    const n = $("#bi-nombre");
+    if(n && n.value.trim()) cuCrear(n.value);
+    cuEscribir();
+    ov.hidden = true;
+    document.documentElement.classList.remove("sin-scroll");
+    cuPintar();
+    if(destino) location.hash = destino;
+  };
+  ov.addEventListener("click", e => {
+    const b = e.target.closest("[data-ir-a]");
+    if(b){ cerrar(b.dataset.irA); return; }
+    if(e.target.closest("#bi-saltar") || e.target === ov) cerrar("");
+  });
+  ov.addEventListener("keydown", e => { if(e.key === "Escape") cerrar(""); });
+  const f = $("#bi-form");
+  if(f) f.addEventListener("submit", e => { e.preventDefault(); cerrar("#empezar"); });
+}
+
+function initCuenta(){
+  cuLeer();
+  if(cuenta.activo && !cuActivo()) cuenta.activo = null;
+  cuPintar();
+  cuBienvenida();
+
+  const btn = $("#cu-btn"), wrap = $("#cu-wrap");
+  if(!btn) return;
+  btn.addEventListener("click", e => { e.stopPropagation(); cuAbrir(); });
+  wrap.addEventListener("click", e => {
+    const ir = e.target.closest("[data-ir]"), qu = e.target.closest("[data-quitar]");
+    if(ir) cuCambiar(ir.dataset.ir);
+    else if(qu) cuBorrar(qu.dataset.quitar);
+  });
+  wrap.addEventListener("submit", e => {
+    if(e.target.id !== "cu-nuevo") return;
+    e.preventDefault();
+    const i = $("#cu-nombre");
+    cuCrear(i ? i.value : "");
+    cuPintar(); cuAbrir(false);
+    location.reload();
+  });
+  document.addEventListener("click", e => {
+    if(!e.target.closest("#cu-wrap")) cuAbrir(false);
+  });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") cuAbrir(false); });
+  /* al salir se guarda lo del perfil activo */
+  addEventListener("pagehide", () => cuVolcar(cuenta.activo));
 }
 
 /* ═══════════════════════ capa de interacción ════════════════════════════ */
@@ -4468,5 +5492,10 @@ initURL();
 initSEO();
 initPerfil();
 initRegistro();
+initNutricion();
+initCuenta();
 })();
 </script>
+
+</body>
+</html>

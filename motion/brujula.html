@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Brújula · Lanzamiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{
+  --violeta:#8b5cff;
+  --rosa:#ff4d8d;
+  --tinta:#f4f1ff;
+  --apagado:#9a93b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden;height:100%}
+#wrap{position:fixed;inset:0;background:#000;overflow:hidden}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  background:#07060d;overflow:hidden;transform-origin:center center;
+  font-family:Inter,system-ui,sans-serif;color:var(--tinta);
+}
+/* ───── capas de fondo ───── */
+.glow{position:absolute;border-radius:50%;filter:blur(140px);opacity:0;pointer-events:none}
+#g1{width:1100px;height:1100px;background:var(--violeta);left:-200px;top:-260px}
+#g2{width:980px;height:980px;background:var(--rosa);right:-220px;bottom:-280px}
+#g3{width:700px;height:700px;background:#4de0ff;left:50%;top:50%;margin:-350px 0 0 -350px}
+#particulas,#grano{position:absolute;inset:0;pointer-events:none}
+#grano{opacity:.055;mix-blend-mode:overlay}
+#vineta{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 72% 62% at 50% 48%,transparent 42%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.92) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+
+/* ───── escenas ───── */
+.escena{position:absolute;inset:0;display:grid;place-items:center;opacity:0;will-change:opacity}
+.centro{text-align:center;width:1600px}
+
+/* tipografía */
+.titular{font-weight:900;letter-spacing:-.055em;line-height:.88;font-size:168px}
+.titular.sm{font-size:120px}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}
+/* las letras van en spans hijos: el degradado debe ir EN la letra, no en el
+   contenedor, o se heredaría color:transparent y la palabra desaparecería.
+   Si background-clip:text fallara, queda el rosa sólido como respaldo. */
+.serif.acento{color:var(--rosa)}
+.serif.acento .m > i{
+  background-image:linear-gradient(145deg,#ff6ba0 0%,#b07cff 55%,#8b5cff 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.mono{font-family:"JetBrains Mono",monospace;font-size:21px;letter-spacing:.34em;text-transform:uppercase;color:var(--apagado)}
+
+/* máscara de entrada por letra */
+.m{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .01em}
+.m > i{display:inline-block;font-style:inherit;will-change:transform,filter,opacity}
+
+/* ───── escena 1 · pulso → ecualizador ───── */
+#punto{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:#fff;box-shadow:0 0 60px 18px rgba(139,92,255,.9),0 0 160px 50px rgba(255,77,141,.45)}
+#barras{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:flex-end;gap:13px;height:340px;opacity:0}
+#barras b{display:block;width:17px;border-radius:9px;background:linear-gradient(180deg,var(--rosa),var(--violeta));height:10px;
+  box-shadow:0 0 26px rgba(139,92,255,.75)}
+
+/* ───── escena 2 · tarjeta 3D ───── */
+#perspectiva{perspective:1500px;position:absolute;left:50%;top:calc(50% + 56px);transform:translate(-50%,-50%)}
+#tarjeta{width:560px;height:640px;border-radius:34px;position:relative;transform-style:preserve-3d;
+  background:linear-gradient(165deg,rgba(45,34,78,.95),rgba(16,12,30,.97));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 70px 150px rgba(0,0,0,.75),0 0 90px rgba(139,92,255,.3),inset 0 1px 0 rgba(255,255,255,.14);
+  padding:34px}
+#figura{height:360px;border-radius:22px;background:radial-gradient(circle at 50% 38%,rgba(139,92,255,.3),rgba(0,0,0,.5));
+  display:grid;place-items:center;overflow:hidden;position:relative}
+#figura canvas{display:block}
+.t-nom{margin-top:26px;font-size:35px;font-weight:900;letter-spacing:-.03em}
+.t-sub{margin-top:7px;font-size:19px;color:var(--apagado);letter-spacing:.05em}
+#progreso{margin-top:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violeta),var(--rosa))}
+#equipo{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:flex;gap:40px;flex-wrap:wrap;justify-content:center;width:1500px}
+#equipo span{font-size:25px;font-weight:700;letter-spacing:-.01em;opacity:0;color:#e8e3ff}
+#tituloGym{position:absolute;left:50%;top:46px;transform:translateX(-50%);text-align:center;width:1500px;z-index:3}
+
+/* ───── escena 3 · muro de funciones ───── */
+#muro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) ;perspective:1700px;width:1700px;height:760px}
+#muroIn{position:absolute;inset:0;transform-style:preserve-3d;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:30px}
+.ficha{border-radius:26px;padding:40px 38px;position:relative;overflow:hidden;
+  background:linear-gradient(158deg,rgba(42,31,72,.92),rgba(14,11,26,.95));
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px rgba(0,0,0,.6);opacity:0}
+.ficha .n{font-family:"JetBrains Mono",monospace;font-size:16px;letter-spacing:.3em;color:var(--rosa)}
+.ficha .h{margin-top:16px;font-size:40px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.ficha .d{margin-top:14px;font-size:21px;line-height:1.42;color:var(--apagado)}
+#contador{position:absolute;right:120px;bottom:92px;font-family:"JetBrains Mono",monospace;font-size:132px;font-weight:700;
+  letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.4);opacity:0}
+#muroTit{position:absolute;left:120px;top:62px;opacity:0;z-index:4}
+#muro{z-index:1}
+
+/* ───── escena 4 · frases al pulso ───── */
+#frases{position:absolute;inset:0;display:grid;place-items:center}
+.frase{position:absolute;font-weight:900;font-size:150px;letter-spacing:-.055em;opacity:0;text-align:center;width:1700px}
+
+/* ───── escena 5 · cierre ───── */
+#logo{font-size:230px;font-weight:900;letter-spacing:-.075em;line-height:.9}
+#lema{margin-top:34px;font-size:46px;color:var(--apagado);letter-spacing:-.01em}
+#pie{position:absolute;left:0;right:0;bottom:92px;text-align:center;opacity:0}
+#aguja{position:absolute;left:50%;top:50%;width:0;height:0;margin:-230px 0 0 0;opacity:0}
+#aguja svg{position:absolute;left:-230px;top:0}
+
+/* control */
+#hud{position:fixed;left:16px;bottom:14px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#6b6486;z-index:9}
+#hud b{color:#a99ee0}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+  <div class="glow" id="g1"></div>
+  <div class="glow" id="g2"></div>
+  <div class="glow" id="g3"></div>
+  <canvas id="particulas" width="1920" height="1080"></canvas>
+
+  <!-- ESCENA 1 -->
+  <section class="escena" id="e1">
+    <div id="punto"></div>
+    <div id="barras"></div>
+    <div class="centro" style="position:absolute;top:660px">
+      <div class="titular" id="t1"></div>
+      <div class="mono" style="margin-top:34px" id="t1b"></div>
+    </div>
+  </section>
+
+  <!-- ESCENA 2 -->
+  <section class="escena" id="e2">
+    <div id="tituloGym">
+      <div class="titular sm" id="t2"></div>
+      <div class="mono" style="margin-top:22px" id="t2b"></div>
+    </div>
+    <div id="perspectiva">
+      <div id="tarjeta">
+        <div id="figura"><canvas id="cFig" width="470" height="350"></canvas></div>
+        <div class="t-nom">Sentadilla con barra</div>
+        <div class="t-sub">Patrón de rodilla · Nivel 1 · Barra</div>
+        <div id="progreso"><i></i></div>
+      </div>
+    </div>
+    <div id="equipo"></div>
+  </section>
+
+  <!-- ESCENA 3 -->
+  <section class="escena" id="e3">
+    <div id="muroTit">
+      <div class="titular sm" style="font-size:92px" id="t3"></div>
+      <div class="mono" style="margin-top:18px" id="t3b"></div>
+    </div>
+    <div id="muro"><div id="muroIn"></div></div>
+    <div id="contador">0</div>
+  </section>
+
+  <!-- ESCENA 4 -->
+  <section class="escena" id="e4"><div id="frases"></div></section>
+
+  <!-- ESCENA 5 -->
+  <section class="escena" id="e5">
+    <div class="centro">
+      <div id="aguja"><svg width="460" height="460" viewBox="0 0 460 460">
+        <circle cx="230" cy="230" r="210" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+        <circle cx="230" cy="230" r="168" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1"/>
+        <g id="rosaV"><path d="M230 52 L262 230 L230 408 L198 230 Z" fill="url(#gr)"/></g>
+        <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs>
+      </svg></div>
+      <div id="logo"></div>
+      <div id="lema"></div>
+    </div>
+    <div id="pie">
+      <div class="mono" style="font-size:19px">Grupo · Entrega 1 de la idea de negocio</div>
+      <div class="mono" style="font-size:16px;margin-top:14px;letter-spacing:.2em;color:#6f6894">
+        Juan Mafla · José Marín · Alejandra Moya · Jhoan Sebastián · Juan Calle · Yilver Tello</div>
+    </div>
+  </section>
+
+  <canvas id="grano" width="1920" height="1080"></canvas>
+  <div id="vineta"></div>
+  <div id="flash"></div>
+</div>
+</div>
+<div id="hud"><b>espacio</b> reproducir · <b>R</b> reiniciar · <b>M</b> audio · <b>← →</b> saltar</div>
+
+<script>
+/* ════════════════ parámetros ════════════════ */
+const BPM = 120, PULSO = 60 / BPM, DUR = 60, FPS = 60;
+const b = n => n * PULSO;                       // beat → segundos
+
+/* PRNG con semilla: nada de Math.random suelto */
+let _s = 20261109;
+function rnd(){ _s ^= _s<<13; _s^=_s>>>17; _s^=_s<<5; return ((_s>>>0)%100000)/100000; }
+const semilla = s => { _s = s; };
+
+const $ = q => document.querySelector(q);
+const $$ = q => [...document.querySelectorAll(q)];
+
+/* ════════════════ escala al viewport ════════════════ */
+function escalar(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', escalar); escalar();
+
+/* ════════════════ texto letra por letra ════════════════ */
+function partir(el, texto, clase){
+  el.innerHTML = '';
+  const piezas = [];
+  for (const palabra of texto.split(' ')){
+    const w = document.createElement('span');
+    w.style.display = 'inline-block'; w.style.whiteSpace = 'nowrap';
+    for (const ch of palabra){
+      const m = document.createElement('span'); m.className = 'm' + (clase ? ' '+clase : '');
+      const i = document.createElement('i'); i.textContent = ch;
+      m.appendChild(i); w.appendChild(m); piezas.push(i);
+    }
+    el.appendChild(w);
+    el.appendChild(document.createTextNode(' '));
+  }
+  return piezas;
+}
+/* mete una palabra en serif cursiva dentro de un titular */
+function partirMixto(el, partes){
+  el.innerHTML = ''; const piezas = [];
+  partes.forEach((p, idx) => {
+    const cont = document.createElement('span');
+    cont.style.display='inline-block';
+    if (p.serif) cont.className = 'serif acento';
+    for (const ch of p.t){
+      if (ch === ' '){ cont.appendChild(document.createTextNode(' ')); continue; }
+      const m = document.createElement('span'); m.className='m';
+      const i = document.createElement('i'); i.textContent = ch;
+      m.appendChild(i); cont.appendChild(m); piezas.push(i);
+    }
+    el.appendChild(cont);
+    if (idx < partes.length-1) el.appendChild(document.createTextNode(' '));
+  });
+  return piezas;
+}
+const ENTRADA = { yPercent:115, filter:'blur(14px)', opacity:0 };
+function entra(tl, piezas, at, dur=.62, step=.022){
+  gsap.set(piezas, ENTRADA);
+  tl.to(piezas, { yPercent:0, filter:'blur(0px)', opacity:1, duration:dur,
+                  ease:'power3.out', stagger:step }, at);
+}
+function sale(tl, piezas, at, dur=.34){
+  tl.to(piezas, { yPercent:-115, filter:'blur(10px)', opacity:0, duration:dur,
+                  ease:'power2.in', stagger:.012 }, at);
+}
+
+/* ════════════════ contenido ════════════════ */
+const FUNCIONES = [
+  ['01','1.324 movimientos','Catálogo completo en español, por patrón mecánico, músculo y equipo.'],
+  ['02','Figura 3D girable','Ves la ejecución desde el ángulo que te genera la duda. Sin preguntarle a nadie.'],
+  ['03','Test de perfil','Cuatro preguntas y sales con la semana armada: series, reps, descanso y tempo.'],
+  ['04','Registro y progresión','Guarda el peso y te sugiere el siguiente salto de carga.'],
+  ['05','Mapa corporal','Te muestra si la sesión quedó descompensada, y por qué.'],
+  ['06','Nutrición','Comida de aquí. Arroz, fríjol, arepa, huevo. No productos importados.']
+];
+const FRASES = [
+  [{t:'Diferente a las '},{t:'demás',serif:true},{t:'.'}],
+  [{t:'Sin '},{t:'entrenador',serif:true},{t:'.'}],
+  [{t:'Sin '},{t:'preguntar',serif:true},{t:'.'}],
+  [{t:'Solo tú y el '},{t:'plan',serif:true},{t:'.'}]
+];
+const NOMBRES = ['Juan Mafla','José Marín','Alejandra Moya','Jhoan Sebastián','Juan Calle','Yilver Tello'];
+
+/* barras del ecualizador */
+const NB = 34;
+const barras = $('#barras');
+for (let i=0;i<NB;i++) barras.appendChild(document.createElement('b'));
+const BARRAS = $$('#barras b');
+semilla(777);
+const ALTURAS = BARRAS.map(()=> .22 + rnd()*.78);
+
+/* muro */
+const muroIn = $('#muroIn');
+FUNCIONES.forEach(([n,h,d])=>{
+  const el = document.createElement('div'); el.className='ficha';
+  el.innerHTML = `<div class="n">${n}</div><div class="h">${h}</div><div class="d">${d}</div>`;
+  muroIn.appendChild(el);
+});
+const FICHAS = $$('.ficha');
+
+/* equipo */
+const eq = $('#equipo');
+NOMBRES.forEach(n=>{ const s=document.createElement('span'); s.textContent=n; eq.appendChild(s); });
+const EQUIPO = $$('#equipo span');
+
+/* frases */
+const cf = $('#frases');
+const FRASE_EL = FRASES.map(partes=>{
+  const d = document.createElement('div'); d.className='frase'; cf.appendChild(d);
+  return { el:d, piezas: partirMixto(d, partes) };
+});
+
+/* textos */
+const T1  = partirMixto($('#t1'),  [{t:'Nadie nace '},{t:'sabiendo',serif:true}]);
+const T1B = partir($('#t1b'), 'entrenar');
+const T2  = partirMixto($('#t2'),  [{t:'Brújula'}]);
+const T2B = partir($('#t2b'), 'tu norte en el gimnasio');
+const T3  = partirMixto($('#t3'),  [{t:'Lo que '},{t:'hace',serif:true}]);
+const T3B = partir($('#t3b'), 'seis funciones, una sola app');
+const LOGO = partirMixto($('#logo'), [{t:'Brújula'}]);
+const LEMA = partirMixto($('#lema'), [{t:'Empieza sin '},{t:'preguntar',serif:true},{t:'.'}]);
+
+/* ════════════════ partículas deterministas ════════════════ */
+semilla(4242);
+const PART = Array.from({length:150}, ()=> ({
+  x: rnd()*1920, y: rnd()*1080,
+  r: .7 + rnd()*2.4,
+  vx: (rnd()-.5)*11, vy: -(5 + rnd()*17),
+  f: .3 + rnd()*1.5, a: rnd()*6.28, op:.14 + rnd()*.5
+}));
+const ctxP = $('#particulas').getContext('2d');
+function pintarParticulas(t){
+  ctxP.clearRect(0,0,1920,1080);
+  for (const p of PART){
+    let x = p.x + p.vx*t + Math.sin(p.a + t*p.f)*34;
+    let y = p.y + p.vy*t;
+    x = ((x % 1920) + 1920) % 1920;
+    y = ((y % 1080) + 1080) % 1080;
+    const tw = .62 + .38*Math.sin(p.a + t*p.f*2.1);
+    ctxP.beginPath(); ctxP.arc(x, y, p.r, 0, 6.2832);
+    ctxP.fillStyle = `rgba(214,204,255,${(p.op*tw).toFixed(3)})`;
+    ctxP.fill();
+  }
+}
+
+/* ════════════════ grano determinista ════════════════ */
+const cvG = $('#grano'), ctxG = cvG.getContext('2d');
+const GW = 480, GH = 270;
+const bufG = ctxG.createImageData(GW, GH);
+const tmp = document.createElement('canvas'); tmp.width=GW; tmp.height=GH;
+const ctxT = tmp.getContext('2d');
+function pintarGrano(frame){
+  semilla(99991 + frame*7919);
+  const d = bufG.data;
+  for (let i=0;i<d.length;i+=4){
+    const v = (rnd()*255)|0;
+    d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+  }
+  ctxT.putImageData(bufG,0,0);
+  ctxG.clearRect(0,0,1920,1080);
+  ctxG.imageSmoothingEnabled = false;
+  ctxG.drawImage(tmp,0,0,1920,1080);
+}
+
+/* ════════════════ figura 3D de la tarjeta (sentadilla) ════════════════ */
+const cvF = $('#cFig'), ctxF = cvF.getContext('2d');
+function pintarFigura(t, giro){
+  const W=470,H=350; ctxF.clearRect(0,0,W,H);
+  // fase de sentadilla 0..1..0 con tempo 3-1-1
+  const ph = (Math.sin(t*2.0 - 1.57)*.5+.5);
+  const prof = ph*0.9;
+  const cosY = Math.cos(giro), sinY = Math.sin(giro);
+  const F = 620, CX = W/2, CY = H/2 + 40;
+  const pr = ([x,y,z]) => {
+    const xr = x*cosY - z*sinY, zr = x*sinY + z*cosY;
+    const s = F/(F + zr + 320);
+    return [CX + xr*s, CY - y*s, zr, s];
+  };
+  const cad = 92 - prof*62, rod = 48 - prof*6;
+  const J = {
+    pieI:[-26,0,16], pieD:[26,0,-16],
+    rodI:[-28,rod,16+prof*14], rodD:[28,rod,-16+prof*14],
+    cadI:[-20,cad,-prof*16], cadD:[20,cad,-prof*16],
+    homI:[-30,cad+62-prof*8,-prof*20], homD:[30,cad+62-prof*8,-prof*20],
+    cab:[0,cad+92-prof*10,-prof*22]
+  };
+  const barra = cad+62-prof*8+10;
+  const huesos = [['pieI','rodI'],['rodI','cadI'],['pieD','rodD'],['rodD','cadD'],
+                  ['cadI','cadD'],['cadI','homI'],['cadD','homD'],['homI','homD']];
+  ctxF.lineCap='round';
+  // barra sobre los hombros
+  const b1 = pr([-105,barra,-prof*20]), b2 = pr([105,barra,-prof*20]);
+  const grad = ctxF.createLinearGradient(b1[0],b1[1],b2[0],b2[1]);
+  grad.addColorStop(0,'#ff4d8d'); grad.addColorStop(1,'#8b5cff');
+  ctxF.strokeStyle=grad; ctxF.lineWidth=7;
+  ctxF.beginPath(); ctxF.moveTo(b1[0],b1[1]); ctxF.lineTo(b2[0],b2[1]); ctxF.stroke();
+  [[-105],[105]].forEach(([dx])=>{
+    const p = pr([dx,barra,-prof*20]);
+    ctxF.beginPath(); ctxF.arc(p[0],p[1],14*p[3],0,6.2832);
+    ctxF.fillStyle='rgba(255,255,255,.9)'; ctxF.fill();
+  });
+  // huesos ordenados por profundidad
+  const segs = huesos.map(([a,c])=>{
+    const pa=pr(J[a]), pc=pr(J[c]);
+    return {pa,pc,z:(pa[2]+pc[2])/2};
+  }).sort((u,v)=> v.z-u.z);
+  for (const s of segs){
+    const cerca = s.z < 0;
+    ctxF.strokeStyle = cerca ? 'rgba(244,241,255,.96)' : 'rgba(244,241,255,.34)';
+    ctxF.lineWidth = cerca ? 9 : 7;
+    ctxF.beginPath(); ctxF.moveTo(s.pa[0],s.pa[1]); ctxF.lineTo(s.pc[0],s.pc[1]); ctxF.stroke();
+  }
+  const pc = pr(J.cab);
+  ctxF.beginPath(); ctxF.arc(pc[0],pc[1],19*pc[3],0,6.2832);
+  ctxF.fillStyle='rgba(244,241,255,.96)'; ctxF.fill();
+  // suelo
+  ctxF.strokeStyle='rgba(139,92,255,.3)'; ctxF.lineWidth=2;
+  ctxF.beginPath(); ctxF.moveTo(60,CY+6); ctxF.lineTo(W-60,CY+6); ctxF.stroke();
+}
+
+/* ════════════════ estado dibujado por seek ════════════════ */
+const ST = { t:0, giro:.5, eq:0 };
+function repintar(){
+  pintarParticulas(ST.t);
+  pintarGrano(Math.round(ST.t*FPS));
+  pintarFigura(ST.t, ST.giro);
+  const n = Math.round(ST.eq);
+  $('#contador').textContent = String(n).padStart(2,'0');
+  BARRAS.forEach((el,i)=>{
+    const h = ALTURAS[i] * (0.18 + 0.82*Math.abs(Math.sin(ST.t*3.1 + i*.38)));
+    el.style.height = (10 + h*300*ST.barAmp)+'px';
+  });
+}
+ST.barAmp = 0;
+
+/* ════════════════ LÍNEA DE TIEMPO ════════════════ */
+const tl = gsap.timeline({ paused:true, onUpdate:repintar });
+
+/* — fondo continuo — */
+tl.fromTo('#g1',{opacity:0,x:-120,y:-60},{opacity:.42,x:60,y:40,duration:DUR,ease:'none'},0)
+  .fromTo('#g2',{opacity:0,x:100,y:80},{opacity:.38,x:-70,y:-50,duration:DUR,ease:'none'},0)
+  .fromTo('#g3',{opacity:0,scale:.7},{opacity:.16,scale:1.25,duration:DUR,ease:'none'},0);
+
+/* ───────── ESCENA 1 · 0 → 10 s (beats 0-20) ───────── */
+tl.set('#e1',{opacity:1},0);
+tl.fromTo('#punto',{scale:0,opacity:0},{scale:1,opacity:1,duration:b(1),ease:'power3.out'}, b(0.5));
+// late al pulso
+for (let i=0;i<7;i++){
+  tl.to('#punto',{scale:1.75,duration:b(.16),ease:'power2.out'}, b(2+i*1))
+    .to('#punto',{scale:1,duration:b(.84),ease:'power2.inOut'}, b(2+i*1+.16));
+}
+// se convierte en ecualizador
+tl.to('#punto',{scale:26,opacity:0,duration:b(1),ease:'power4.in'}, b(9))
+  .to('#flash',{opacity:.6,duration:b(.1)}, b(10))
+  .to('#flash',{opacity:0,duration:b(.9),ease:'power2.out'}, b(10.1))
+  .set('#barras',{opacity:1}, b(10))
+  .fromTo(ST,{barAmp:0},{barAmp:1,duration:b(2),ease:'power3.out'}, b(10));
+entra(tl, T1,  b(11), .7, .018);
+entra(tl, T1B, b(13.4), .5, .04);
+sale(tl, T1,  b(18.4));
+sale(tl, T1B, b(18.6));
+tl.to('#barras',{opacity:0,duration:b(1),ease:'power2.in'}, b(18.4))
+  .to(ST,{barAmp:0,duration:b(1.4)}, b(18.4))
+  .to('#e1',{opacity:0,duration:b(1)}, b(19));
+
+/* ───────── ESCENA 2 · 10 → 24 s (beats 20-48) ───────── */
+tl.set('#e2',{opacity:1}, b(19.6));
+tl.fromTo('#tarjeta',
+  {rotateY:-42, rotateX:14, y:140, opacity:0, scale:.86},
+  {rotateY:-14, rotateX:6, y:0, opacity:1, scale:1, duration:b(3), ease:'power3.out'}, b(20));
+tl.fromTo(ST,{giro:-1.1},{giro:1.5,duration:b(22),ease:'none'}, b(20));
+tl.to('#tarjeta',{rotateY:14,duration:b(22),ease:'sine.inOut'}, b(21));
+entra(tl, T2,  b(21.5), .7, .03);
+entra(tl, T2B, b(24),   .5, .035);
+// la barra de progreso avanza al pulso
+tl.fromTo('#progreso i',{width:'0%'},{width:'100%',duration:b(18),ease:'none'}, b(23));
+// nombres del equipo, uno por pulso
+EQUIPO.forEach((el,i)=>{
+  tl.fromTo(el,{opacity:0,y:34,filter:'blur(9px)'},
+    {opacity:1,y:0,filter:'blur(0px)',duration:b(.9),ease:'power3.out'}, b(30+i*1.6));
+});
+tl.to('#tarjeta',{rotateY:62,y:-60,opacity:0,scale:.9,duration:b(2),ease:'power3.in'}, b(45.5));
+sale(tl, T2,  b(45.6));
+sale(tl, T2B, b(45.8));
+tl.to(EQUIPO,{opacity:0,y:-26,filter:'blur(8px)',duration:b(1),stagger:.02,ease:'power2.in'}, b(45.6));
+tl.to('#e2',{opacity:0,duration:b(1)}, b(46.6))
+  .to('#flash',{opacity:.45,duration:b(.1)}, b(47.6))
+  .to('#flash',{opacity:0,duration:b(.9),ease:'power2.out'}, b(47.7));
+
+/* ───────── ESCENA 3 · 24 → 40 s (beats 48-80) ───────── */
+tl.set('#e3',{opacity:1}, b(47.6));
+tl.fromTo('#muroIn',
+  {rotateY:26, rotateX:9, z:-640, opacity:0},
+  {rotateY:-9, rotateX:3, z:0, opacity:1, duration:b(6), ease:'power3.out'}, b(48));
+tl.to('#muroIn',{rotateY:9,duration:b(26),ease:'sine.inOut'}, b(50));
+entra(tl, T3,  b(48.5), .7, .025);
+entra(tl, T3B, b(50.5), .5, .03);
+tl.to('#muroTit',{opacity:1,duration:b(.5)}, b(48.4));
+// cada ficha entra en un pulso
+FICHAS.forEach((el,i)=>{
+  tl.fromTo(el,{opacity:0,y:70,scale:.9,filter:'blur(12px)'},
+    {opacity:1,y:0,scale:1,filter:'blur(0px)',duration:b(1.5),ease:'power3.out'}, b(50+i*2));
+});
+tl.to('#contador',{opacity:1,duration:b(.6)}, b(50))
+  .fromTo(ST,{eq:0},{eq:6,duration:b(12),ease:'power2.out'}, b(50));
+tl.to(FICHAS,{opacity:0,y:-70,filter:'blur(12px)',duration:b(1.4),stagger:.03,ease:'power2.in'}, b(76));
+sale(tl, T3,  b(76));
+sale(tl, T3B, b(76.2));
+tl.to(['#muroTit','#contador'],{opacity:0,duration:b(1)}, b(76))
+  .to('#e3',{opacity:0,duration:b(1)}, b(77.6))
+  .to('#flash',{opacity:.5,duration:b(.1)}, b(79))
+  .to('#flash',{opacity:0,duration:b(.9),ease:'power2.out'}, b(79.1));
+
+/* ───────── ESCENA 4 · 40 → 52 s (beats 80-104) ───────── */
+tl.set('#e4',{opacity:1}, b(79));
+FRASE_EL.forEach((f,i)=>{
+  const at = b(80 + i*5);
+  gsap.set(f.piezas, ENTRADA);
+  tl.set(f.el,{opacity:1}, at);
+  tl.to(f.piezas,{yPercent:0,filter:'blur(0px)',opacity:1,duration:b(.8),ease:'power4.out',stagger:.016}, at)
+    .to('#flash',{opacity:.3,duration:b(.08)}, at)
+    .to('#flash',{opacity:0,duration:b(.5),ease:'power2.out'}, at+b(.08));
+  if (i < FRASE_EL.length-1){
+    tl.to(f.piezas,{yPercent:-115,filter:'blur(10px)',opacity:0,duration:b(.6),ease:'power3.in',stagger:.01}, at+b(3.8))
+      .set(f.el,{opacity:0}, at+b(4.6));
+  }
+});
+const ult = FRASE_EL[FRASE_EL.length-1];
+tl.to(ult.piezas,{yPercent:-115,filter:'blur(12px)',opacity:0,duration:b(.8),ease:'power3.in',stagger:.012}, b(101.5));
+tl.to('#e4',{opacity:0,duration:b(1)}, b(102.4));
+
+/* ───────── ESCENA 5 · 52 → 60 s (beats 104-120) ───────── */
+tl.set('#e5',{opacity:1}, b(103));
+tl.fromTo('#aguja',{opacity:0,scale:.55,rotate:-150},
+  {opacity:.8,scale:1,rotate:0,duration:b(5),ease:'power3.out'}, b(103.5));
+tl.to('#rosaV',{rotate:360,duration:b(12),ease:'power2.out',transformOrigin:'230px 230px'}, b(104));
+entra(tl, LOGO, b(105), .9, .035);
+entra(tl, LEMA, b(108), .7, .024);
+tl.to('#pie',{opacity:1,duration:b(2),ease:'power2.out'}, b(111));
+tl.to('#g1',{opacity:.6,duration:b(6),ease:'power2.inOut'}, b(112));
+tl.to('#g2',{opacity:.55,duration:b(6),ease:'power2.inOut'}, b(112));
+// respiración final
+tl.to('#logo',{scale:1.035,duration:b(8),ease:'sine.inOut',transformOrigin:'50% 50%'}, b(112));
+tl.set({}, {}, DUR);   // fija la duración exacta
+
+/* ════════════════ API de render ════════════════ */
+window.DURACION = DUR;
+window.FPS = FPS;
+window.seek = function(t){
+  ST.t = t;
+  tl.pause();
+  tl.time(Math.min(Math.max(t,0), DUR));
+  repintar();
+  return true;
+};
+window.listo = false;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>{
+  window.seek(0);
+  window.listo = true;
+});
+
+/* ════════════════ audio sintetizado 120 BPM ════════════════ */
+let AC = null, mudo = false, nodos = [];
+function nota(tipo, f, t0, dur, vol, slide){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0+dur);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol, t0+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t0); o.stop(t0+dur+.05); nodos.push(o);
+}
+function ruido(t0, dur, vol){
+  const n = AC.sampleRate*dur, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  semilla(31337 + Math.round(t0*1000));
+  for (let i=0;i<n;i++) d[i] = (rnd()*2-1) * (1 - i/n);
+  const s = AC.createBufferSource(); s.buffer = buf;
+  const g = AC.createGain(); g.gain.value = vol;
+  const f = AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=5200;
+  s.connect(f); f.connect(g); g.connect(AC.destination);
+  s.start(t0); nodos.push(s);
+}
+const CORTES = [0, 10, 24, 40, 52];     // segundos de cambio de escena
+function programarAudio(desde){
+  const t0 = AC.currentTime + .08;
+  const ESC = [55, 65.41, 73.42, 49];   // A1 C2 D2 G1
+  for (let i = Math.ceil(desde/PULSO); i < DUR/PULSO; i++){
+    const t = t0 + i*PULSO - desde;
+    if (t < t0) continue;
+    const compas = Math.floor(i/8) % 4;
+    // bombo en 1 y 3
+    if (i % 2 === 0) nota('sine', 110, t, .34, .55, 44);
+    // hi-hat en contratiempo
+    if (i % 2 === 1) ruido(t, .05, .09);
+    // bajo
+    if (i % 4 === 0) nota('sawtooth', ESC[compas], t, .44, .11, ESC[compas]*0.995);
+    // arpegio
+    if (i % 1 === 0){
+      const g = [0,3,7,10,12][(i*3)%5];
+      nota('triangle', ESC[compas]*4*Math.pow(2,g/12), t, .2, .035);
+    }
+    // golpe en cada corte de escena
+    const seg = i*PULSO;
+    if (CORTES.some(c => Math.abs(c-seg) < .01)){
+      nota('sine', 70, t, .9, .72, 30);
+      ruido(t, .5, .22);
+      nota('sawtooth', ESC[compas]*2, t, .7, .09);
+    }
+  }
+}
+function pararAudio(){ nodos.forEach(n=>{try{n.stop()}catch(e){}}); nodos=[]; }
+
+/* ════════════════ reproducción interactiva ════════════════ */
+function reproducir(){
+  if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+  AC.resume();
+  pararAudio();
+  if (!mudo) programarAudio(tl.time());
+  gsap.ticker.remove(tick);
+  tl.play();
+}
+function tick(){}
+addEventListener('keydown', e=>{
+  if (e.code === 'Space'){ e.preventDefault(); tl.paused() ? reproducir() : (tl.pause(), pararAudio()); }
+  if (e.key === 'r' || e.key === 'R'){ pararAudio(); window.seek(0); }
+  if (e.key === 'm' || e.key === 'M'){ mudo = !mudo; if (mudo) pararAudio(); }
+  if (e.key === 'ArrowRight') window.seek(tl.time()+1);
+  if (e.key === 'ArrowLeft')  window.seek(tl.time()-1);
+  if (e.key === 'h' || e.key === 'H') $('#hud').classList.toggle('oculto');
+});
+addEventListener('click', ()=>{ if (tl.paused()) reproducir(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+
+/* El atributo `hidden` lo pone a display:none la hoja del navegador, que
+   pierde contra cualquier regla con un id. Varias piezas del sitio se
+   ocultan con `hidden`, así que la regla se refuerza una sola vez aquí. */
+[hidden]{ display:none !important; }
+
+/* ═══════════════════════ PANTALLA TÁCTIL ════════════════════════════════
+   El sitio se diseñó con ratón: casi todos los controles medían 22 px de
+   alto. Con el dedo eso no se acierta. Aquí se suben a 44 px, que es el
+   mínimo de las pautas de accesibilidad, solo cuando el puntero es grueso
+   o la pantalla es pequeña: en escritorio el diseño no cambia.           */
+
+@media (pointer:coarse), (max-width:720px){
+
+  .chip, .seg button, .pill{
+    min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+    padding-top:0; padding-bottom:0; padding-inline:14px;
+  }
+  .nu-chip{ min-height:44px; }
+  .btn{ min-height:44px; }
+  .btn.sm{ min-height:42px; }
+  .icon-btn{ min-width:44px; min-height:44px; }
+  .ph, .phase-key button, .phase-key > *{ min-height:38px; }
+  .brand{ min-height:40px; display:inline-flex; align-items:center; }
+
+  /* 16 px evita que Safari en iPhone haga zoom al tocar un campo */
+  input[type="text"], input[type="search"], input[type="tel"], input[type="email"],
+  input[type="number"], select, textarea{
+    min-height:44px; font-size:16px;
+  }
+  .sortsel, #sort{ min-height:44px; }
+
+  /* el deslizador del peso: la barra sigue fina, el área de agarre no */
+  input[type="range"]{ height:44px; }
+  input[type="range"]::-webkit-slider-thumb{ width:26px; height:26px; }
+  input[type="range"]::-moz-range-thumb{ width:26px; height:26px; }
+
+  /* enlaces de pie: 14 px de alto es imposible de acertar */
+  .foot a, footer a, .foot-col a{
+    display:inline-flex; align-items:center; min-height:36px;
+  }
+
+  /* los avisos que aparecen al pasar el ratón no sirven con el dedo */
+  .peek, .rig-tag, .exec-hint{ display:none !important; }
+
+  /* nada se escapa del ancho de la pantalla */
+  .wrap, .sec-head, .nu-grid, .pf-card{ min-width:0; }
+  img, canvas, svg, table, pre{ max-width:100%; }
+  .nu-card, .card, .mv-card{ overflow-wrap:anywhere; }
+}
+
+/* el ancho real de un iPhone SE son 320 px */
+@media (max-width:360px){
+  .chip, .nu-chip{ padding-inline:11px; font-size:12.5px; }
+  .nu-tot{ gap:3px 14px; }
+}
+
+/* respetar el recorte de las pantallas con muesca */
+@supports (padding:max(0px)){
+  @media (max-width:720px){
+    .wrap{ padding-left:max(var(--pad,18px), env(safe-area-inset-left));
+           padding-right:max(var(--pad,18px), env(safe-area-inset-right)); }
+  }
+}

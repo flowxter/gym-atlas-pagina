@@ -1,0 +1,78 @@
+
+/* ═══════════════════════ ALIMENTACIÓN ═══════════════════════════════════ */
+.nu-grid{ display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr);
+  gap:clamp(20px,3vw,44px); align-items:start; }
+@media (max-width:900px){ .nu-grid{ grid-template-columns:1fr; } }
+
+.nu-card-form{ background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r); padding:clamp(16px,2.4vw,24px); position:sticky; top:84px; }
+@media (max-width:900px){ .nu-card-form{ position:static; } }
+
+.nu-campo{ margin-bottom:18px; }
+.nu-campo > label, .nu-campo > .lbl{ display:block; font:600 11px/1 var(--mono);
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:9px; }
+.nu-campo .hint{ font-size:12px; color:var(--ink-3); margin-top:7px; line-height:1.5; }
+
+.nu-peso{ display:flex; align-items:center; gap:12px; }
+.nu-peso input{ flex:1; }
+.nu-peso output{ font:700 17px/1 var(--mono); color:var(--ink); min-width:62px; text-align:right; }
+
+.nu-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+.nu-chip{ border:1px solid var(--line); background:transparent; color:var(--ink-2);
+  border-radius:999px; padding:7px 13px 7px 11px; font-size:13px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; transition:.16s;
+  min-height:38px; }
+.nu-chip::before{ content:"·"; font-weight:700; width:12px; text-align:center;
+  color:var(--ink-3); }
+.nu-chip[data-est="si"]{ border-color:var(--ok,#2f9e6d); color:var(--ink);
+  background:color-mix(in srgb, var(--ok,#2f9e6d) 14%, transparent); }
+.nu-chip[data-est="si"]::before{ content:"✓"; color:var(--ok,#2f9e6d); }
+.nu-chip[data-est="no"]{ border-color:var(--bad,#c4543f); color:var(--ink-3);
+  text-decoration:line-through; }
+.nu-chip[data-est="no"]::before{ content:"✕"; color:var(--bad,#c4543f); text-decoration:none; }
+.nu-chip:hover{ border-color:var(--ink-3); }
+
+.nu-aviso{ margin-top:16px; padding:12px 14px; border-radius:10px;
+  border:1px solid color-mix(in srgb, var(--warn,#c99a2e) 42%, transparent);
+  background:color-mix(in srgb, var(--warn,#c99a2e) 10%, transparent);
+  font-size:12.5px; line-height:1.55; color:var(--ink-2); }
+
+.nu-meta{ font-size:14.5px; color:var(--ink-2); line-height:1.6; margin:0 0 16px; }
+.nu-vacio{ color:var(--ink-3); font-size:14.5px; line-height:1.6; }
+
+.nu-res{ margin-bottom:20px; }
+.nu-tot{ display:flex; flex-wrap:wrap; gap:6px 22px; margin-bottom:12px; }
+.nu-tot span{ font-size:13px; color:var(--ink-3); }
+.nu-tot b{ font:700 19px/1 var(--mono); color:var(--ink); margin-right:3px; }
+.nu-tot i{ font-style:normal; font-size:11.5px; opacity:.72; }
+.nu-barra{ display:flex; height:9px; border-radius:999px; overflow:hidden;
+  background:var(--line); }
+.nu-barra i[data-m="p"]{ background:var(--accent); }
+.nu-barra i[data-m="c"]{ background:var(--ink-3); }
+.nu-barra i[data-m="g"]{ background:color-mix(in srgb, var(--accent) 36%, var(--line)); }
+
+.nu-lista{ list-style:none; margin:0; padding:0; display:grid; gap:12px;
+  grid-template-columns:repeat(auto-fill, minmax(min(100%,250px), 1fr)); }
+.nu-card{ border:1px solid var(--line); border-radius:var(--r);
+  padding:15px 16px 16px; background:var(--surface-2); }
+.nu-tipo{ font:600 10px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent); }
+.nu-card h4{ margin:8px 0 6px; font-size:16px; line-height:1.3; }
+.nu-mac{ margin:0 0 10px; font:500 12px/1.4 var(--mono); color:var(--ink-3); }
+.nu-mac b{ color:var(--ink); }
+.nu-ing{ margin:0; padding-left:17px; color:var(--ink-2); font-size:13.5px; line-height:1.65; }
+
+.nu-mercado{ margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
+.nu-mercado summary{ cursor:pointer; font-size:14px; color:var(--ink-2); }
+.nu-mercado ul{ columns:2; column-gap:26px; margin:12px 0 0; padding-left:18px;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2); }
+@media (max-width:560px){ .nu-mercado ul{ columns:1; } }
+
+.nu-acc{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
+@media (max-width:560px){
+  .nu-acc .btn{ flex:1 1 100%; justify-content:center; }
+  .nu-tot{ gap:4px 16px; }
+  .nu-tot b{ font-size:17px; }
+}
+.nu-porcion{ margin:10px 0 0; font-size:12.5px; line-height:1.55; color:var(--ink-3); }
+.nu-porcion b{ color:var(--ink); }

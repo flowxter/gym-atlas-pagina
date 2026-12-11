@@ -1,11 +1,14 @@
-# Atlas Calibre
+# Brújula · tu norte en el gimnasio
 
 Atlas interactivo de **1.324 movimientos de gimnasio en español**, clasificados por
 patrón mecánico, músculo objetivo y equipo. Incluye mapa corporal, figura 3D de
 ejecución, constructor de sesión que mide el equilibrio del entrenamiento, test de
 perfil que genera una rutina semanal y registro de peso con progresión automática.
 
-Proyecto propio. Marca de concepto: **Calibre** no es un gimnasio real.
+Proyecto propio. Marca de concepto: **Brújula** no es un gimnasio real.
+Antes se llamaba *Calibre*; el nombre cambió porque describe mejor el problema
+que resuelve: quien entra a un gimnasio sin saber qué hacer está perdido, no
+le falta precisión.
 
 ---
 
@@ -19,6 +22,9 @@ Proyecto propio. Marca de concepto: **Calibre** no es un gimnasio real.
 | **Barra 3D** | Tu sesión cargada como discos calibrados: color = familia, diámetro = series, lado = cadena anterior o posterior |
 | **Test de perfil** | Cuatro preguntas → reparto semanal completo con series, reps, descanso y tempo |
 | **Registro** | Peso por movimiento, salto de disco sugerido, historial y volumen acumulado |
+| **Alimentación** | 38 recetas con macros; descartas lo que no comes, marcas lo que te gusta y sale un día completo con su lista de mercado |
+| **Perfiles** | Varias personas en el mismo navegador, cada una con su rutina, su historial y su plan de comidas |
+| **Bienvenida** | Primera visita: tres caminos claros en vez de una portada que hay que descifrar |
 
 ## Pila
 
@@ -32,8 +38,10 @@ Proyecto propio. Marca de concepto: **Calibre** no es un gimnasio real.
 - `IntersectionObserver`, `ResizeObserver`, History API, `localStorage`
 - Fuentes: Archivo variable y Chivo Mono desde Google Fonts (única petición externa)
 
-**No hay backend.** Cero servidores, cero API, cero base de datos. Sesión, perfil e
-historial viven en el navegador de quien visita. El formulario de valoración no
+**No hay backend.** Cero servidores, cero API, cero base de datos. Sesión, perfil,
+historial y plan de comidas viven en el navegador de quien visita. Los perfiles son
+exactamente eso — cajones separados en `localStorage` — y en pantalla se dice así:
+no hay contraseña porque no hay nada que proteger de nadie remoto. El formulario de valoración no
 envía nada a ninguna parte: el plan se calcula en el cliente.
 
 ## Estructura

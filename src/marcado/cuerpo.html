@@ -1,15 +1,51 @@
 
 <a class="skip" href="#top">Saltar al contenido</a>
+
+<div id="bienvenida" hidden role="dialog" aria-modal="true" aria-labelledby="bi-h">
+  <div class="bi-caja">
+    <h2 id="bi-h" class="display">¿Primera vez por aquí?</h2>
+    <p>Brújula es para quien entra al gimnasio sin saber qué hacer. No hace falta
+      cuenta ni correo: dinos cómo te llamas si quieres que guardemos tu rutina,
+      o entra directo y mira.</p>
+
+    <form id="bi-form">
+      <label class="sr-only" for="bi-nombre">Tu nombre</label>
+      <input id="bi-nombre" type="text" maxlength="22" placeholder="Tu nombre (opcional)"
+             autocomplete="given-name">
+      <button class="btn" type="submit">Empezar</button>
+    </form>
+
+    <div class="bi-ops">
+      <button type="button" class="bi-op" data-ir-a="#empezar">
+        <span class="bi-ic" aria-hidden="true">◎</span>
+        <span><b>No sé por dónde empezar</b>
+          <span>Cuatro preguntas y sales con una rutina para esta semana.</span></span>
+      </button>
+      <button type="button" class="bi-op" data-ir-a="#atlas">
+        <span class="bi-ic" aria-hidden="true">⌕</span>
+        <span><b>Quiero ver cómo se hace un ejercicio</b>
+          <span>Mil trescientos movimientos con una figura en 3D que puedes girar.</span></span>
+      </button>
+      <button type="button" class="bi-op" data-ir-a="#nutricion">
+        <span class="bi-ic" aria-hidden="true">◍</span>
+        <span><b>Quiero organizar lo que como</b>
+          <span>Un día completo de comidas con lo que te gusta y su lista de mercado.</span></span>
+      </button>
+    </div>
+
+    <button type="button" id="bi-saltar">Solo estoy mirando</button>
+  </div>
+</div>
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="#top" aria-label="Calibre, inicio">
+    <a class="brand" href="#top" aria-label="Brújula, inicio">
       <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M2 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
         <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
         <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
         <path d="M6 12v4M9 12v3M12 12v4M18 12v3M21 12v4" stroke="currentColor" stroke-width="1" opacity=".55"/>
       </svg>
-      <span class="brand-name">Calibre</span>
+      <span class="brand-name">Brújula</span>
     </a>
     <nav class="nav-links" aria-label="Secciones">
       <a href="#metodo">Método</a>
@@ -17,6 +53,7 @@
       <a href="#empezar">Empezar</a>
       <a href="#atlas">Atlas</a>
       <a href="#sesion">Mi sesión</a>
+      <a href="#nutricion">Comer</a>
       <a href="#programas">Programas</a>
     </nav>
     <button class="icon-btn" id="theme" type="button" aria-label="Cambiar tema" title="Cambiar tema">
@@ -25,6 +62,10 @@
         <path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     </button>
+    <div id="cu-wrap">
+      <button type="button" id="cu-btn" aria-expanded="false" aria-haspopup="true"></button>
+      <div id="cu-panel" role="dialog" aria-label="Perfiles"></div>
+    </div>
     <a class="btn sm" href="#sesion" id="navcart">
       <span class="nav-cart">Mi sesión <span class="n" id="navcount">0</span></span>
     </a>
@@ -44,6 +85,10 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M5 8v8M19 8v8M9 6v12M15 6v12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span class="badge-n" id="mocount" hidden>0</span>
     Sesión
+  </a>
+  <a href="#nutricion" data-spy="nutricion">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v8a2 2 0 002 2h0a2 2 0 002-2V3M7 13v8M16 3c-1.5 2-2 4-2 6s.7 3 2 3v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    Comer
   </a>
   <a href="#reservar" data-spy="reservar">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -92,7 +137,7 @@
       <p class="eyebrow">Método · tempo 3·1·1</p>
       <h2 id="h-metodo" class="display">Tres tiempos.<br>Uno por cada fase del método.</h2>
     </div>
-    <p class="lede">La notación de tempo describe cómo se ejecuta una repetición: bajar, sostener, empujar. Calibre aplica la misma disciplina a cómo se decide una sesión.</p>
+    <p class="lede">La notación de tempo describe cómo se ejecuta una repetición: bajar, sostener, empujar. Brújula aplica la misma disciplina a cómo se decide una sesión.</p>
   </div>
   <div class="principles rv stag">
     <article class="principle">
@@ -340,6 +385,71 @@
 
 <hr class="rule">
 
+<!-- ═══════════════════════════ ALIMENTACIÓN ═════════════════════════════ -->
+<section id="nutricion" class="wrap" aria-labelledby="h-nutricion">
+  <div class="sec-head">
+    <span class="kicker">Alimentación</span>
+    <div class="sec-title">
+      <h2 id="h-nutricion" class="display">Entrenar es la mitad.<br>La otra mitad se come.</h2>
+      <p class="lead">Dinos qué te gusta y qué no, y armamos un día completo con recetas
+        ya escritas, con sus cantidades y su lista de mercado. Nada de contar nada a mano.</p>
+    </div>
+  </div>
+
+  <div class="nu-grid">
+    <form class="nu-card-form" id="nu-form" onsubmit="return false">
+      <div class="nu-campo">
+        <span class="lbl" id="l-obj">Qué buscas</span>
+        <div class="seg" id="nu-obj" role="group" aria-labelledby="l-obj"></div>
+      </div>
+
+      <div class="nu-campo">
+        <label for="nu-peso">Tu peso</label>
+        <div class="nu-peso">
+          <input type="range" id="nu-peso" min="35" max="200" step="1" value="70"
+                 oninput="this.nextElementSibling.value = this.value + ' kg'">
+          <output for="nu-peso">70 kg</output>
+        </div>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-com">Comidas al día</span>
+        <div class="seg" id="nu-comidas" role="group" aria-labelledby="l-com"></div>
+        <p class="hint">Con 4 o 5 añadimos snacks entre comidas.</p>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-dieta">Restricciones</span>
+        <div class="chips" id="nu-dieta" role="group" aria-labelledby="l-dieta"></div>
+      </div>
+
+      <div class="nu-campo">
+        <span class="lbl" id="l-gustos">Lo que te gusta y lo que no</span>
+        <div class="nu-chips" id="nu-gustos" role="group" aria-labelledby="l-gustos"></div>
+        <p class="hint">Pulsa una vez para marcarlo como favorito y otra vez para
+          descartarlo. Lo descartado no aparece en ninguna receta.</p>
+      </div>
+
+      <div class="nu-acc">
+        <button class="btn" type="button" id="nu-armar">Armar mi día <span class="arw">→</span></button>
+        <button class="btn ghost sm" type="button" id="nu-otra">Otra combinación</button>
+        <button class="btn ghost sm" type="button" id="nu-borrar">Borrar</button>
+      </div>
+
+      <p class="nu-aviso"><b>Esto es una orientación, no una dieta.</b> Las cifras salen de
+        rangos generales por peso corporal y no tienen en cuenta tu salud, tus análisis ni
+        tu historia. Antes de seguir un plan de alimentación, consúltalo con un nutricionista
+        o un médico, sobre todo si tomas medicación o tienes alguna condición.</p>
+    </form>
+
+    <div class="nu-out">
+      <p class="nu-meta" id="nu-meta"></p>
+      <div id="nu-salida" hidden aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+
 <!-- ═══════════════════════════ VOCES ════════════════════════════════════ -->
 <section id="voces" class="wrap" aria-labelledby="h-voces">
   <div class="sect-head">
@@ -539,7 +649,7 @@
           <path d="M2 12h20" stroke="currentColor" stroke-width="1.5"/>
           <path d="M15 4v16" stroke="var(--accent)" stroke-width="2" stroke-linecap="square"/>
         </svg>
-        <span class="brand-name">Calibre</span>
+        <span class="brand-name">Brújula</span>
       </a>
       <p>Atlas del movimiento y método de entrenamiento.<br>Cali, Colombia.</p>
     </div>

@@ -213,13 +213,14 @@
 }
 
 @media (max-width:720px){
-  body{ padding-bottom:64px; }
+  body{ padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
   .phase-key{ position:static; order:2; margin-top:20px; }
   .phase-read{ display:none !important; }
 
   .mobar{
     position:fixed; left:0; right:0; bottom:0; z-index:80;
-    display:grid; grid-template-columns:repeat(4,1fr);
+    display:grid; grid-template-columns:repeat(5,1fr);
+    padding-bottom:env(safe-area-inset-bottom,0px);
     background:var(--ground);
     background:color-mix(in srgb, var(--ground) 94%, transparent);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
@@ -228,9 +229,11 @@
   .mobar a, .mobar button{
     background:none; border:0; color:var(--ink-3); cursor:pointer; text-decoration:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--s-1);
-    padding:9px 4px 10px; font-family:"Chivo Mono",monospace; font-size:var(--fs-0);
-    letter-spacing:var(--tr-2); text-transform:uppercase;
+    padding:9px 2px 10px; font-family:"Chivo Mono",monospace; font-size:10px;
+    letter-spacing:.04em; text-transform:uppercase;
+    min-width:0; white-space:nowrap; min-height:52px;
   }
+  @media (max-width:360px){ .mobar a, .mobar button{ font-size:9px; letter-spacing:0; } }
   .mobar [aria-current="true"]{ color:var(--ink); }
   .mobar svg{ width:17px; height:17px; }
   .mobar .badge-n{

@@ -6,3 +6,12 @@ Thumbs.db
 
 # dataset original: 17 MB, se descarga aparte para regenerar los datos
 exercises.json
+
+# vídeo de presentación: 521 MB de fotogramas y MP4 que se regeneran enteros
+# con `python motion/render.py`. Al repo solo va la fuente.
+motion/cuadros/
+motion/*.mp4
+motion/rev_*.png
+motion/chk_*.png
+# la locución es la voz de una persona: no va a un repo público
+motion/voz.ogg
